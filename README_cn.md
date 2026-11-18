@@ -39,28 +39,38 @@
 
 - **交付原生推理栈**：开源 [**Orca L0**](https://github.com/orca-zhang/Strata-A770/tree/main/orca-l0)，交付可独立构建、MIT 授权的 **Level Zero 运行时与内核编译适配器**，接入 **A770 16 GB 显存 + 系统内存上的 125B MoE 推理**；宿主执行不链接 SYCL、Unified Runtime 或 oneMKL。
 - **671B 完整模型部署**：优化 ktransformers，**DeepSeek R1 671B 完整模型单请求 decode 达 28 tok/s**；Q2_K_XL，双路 EPYC 9275F、1 TB 内存与单张 RTX 4090 48 GB。
-- **有实测依据的原生后端收益**：Windows / A770 固定短代码 decode 从 **41.42 提升至 50.54 tok/s（+22.01%）**，45 次请求的完整输出一致；另一次独立对照中，XMX 双专家 prefill 使 **Code2K / Long8K 的 TTFT 分别降低 14.46% / 9.36%**。[Decode 记录](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/orca-anchor50-2026-10-31.md) · [Prefill 记录](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/orca-prefill-2026-10-31.md)。
+- **相对原 SYCL 后端的性能提升**：Windows / A770 固定 **2048 输入 / 128 输出 token**，Orca L0 在 Code2K / Prose2K 上的 **decode 吞吐提升 40.78%–49.31%，prefill 吞吐提升 52.72%–54.55%**。采用 11 月 4 日 SYCL 与 11 月 8 日 L0 的同机跨轮次整版对照，包含缓存与 MTP 策略等差异。[测试条件与原始记录](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl)。
 - **交付体积与 Embedding 效率**：将 Intel SYCL 推理分发包从 **10.6 GB 精简至 59 MB**；将 BGE-M3 蒸馏为 **4 层 INT8，体积 2.27 GB → 150 MB**，本地 Embedding 实测延迟 **200 → 20 ms/text**。
 - **LLM 协议互通**：实现 **4 种入口 × 4 种上游协议转换**，兼容第三方中转站在工具 schema、参数载荷、调用 ID 与流式事件上的差异。
 
 ## 精选作品
 
-### 📂 [filens](https://github.com/IceWhaleTech/filens)
+### 📂 [filens](https://github.com/orca-zhang/filens)
 
-连接 Agent CLI 与浏览器本地预览的文件理解层。
+面向 Agent 的本地文件 CLI 与纯前端预览引擎，复用 Rust / WASM 转换核心，文件留在本地。[在线体验](https://filens-six.vercel.app/?lang=zh-CN)。
 
-- **同一转换核心，两个运行宿主**：原生 CLI 与浏览器复用 Rust / WASM 处理能力，解析与渲染**无需上传文件**。
-- **深入文件格式本身**：直接解析 PPTX 与现代 iWork，分别处理 CAD / STEP 几何、RAW 显影与依赖元数据的全景内容。
-- **给 Agent 提供证据**：输出原文片段、文档结构、可用的 OCR 坐标、嵌套压缩包搜索结果及 JSON / Markdown。
-- **按能力加载**：格式引擎与 Worker 按需加载；独立单 JS 预览运行时 **Brotli 后 2.83 MB**，包含 Vue、样式、Worker 与 WASM。[构建体积记录](https://github.com/IceWhaleTech/filens#pure-frontend-previews)。
+- **给 Agent 提供证据**：CLI 覆盖 **349 种文件扩展名**，支持本地读取、OCR、转换与嵌套压缩包搜索，输出原文片段、文档结构、可用的页面坐标及 JSON / Markdown。
+- **复杂格式也能本地预览**：浏览器覆盖 **450 种文件扩展名**，包括 Office、现代 iWork、PDF、CAD / STEP、3D、RAW 与全景照片 / 视频；支持直接预览或本地 WASM 转换，具体能力见[格式支持与限制](https://github.com/orca-zhang/filens/blob/main/docs/support-matrix.md)。
+- **集成与离线使用**：提供 Vue / JavaScript 接口、iOS / Android SDK 与 DeepSeek Harness 插件；CLI 可导出包含原文件和预览引擎的自包含 HTML。
+- **按能力加载**：前端提供分包按需加载与单 JS 两种构建；preview 0.3.7 的单 JS 主体 **Brotli 后 3.40 MB**，包含 Vue、样式、Worker 与 WASM，RAR / 7z 可选资源另计 **0.36 MB**。[构建体积记录](https://github.com/orca-zhang/filens/blob/main/docs/preview-build-sizes.json)。
 
 ### 🧠 [Strata-A770](https://github.com/orca-zhang/Strata-A770)
 
 在 Intel Arc A770 上运行 **125B MoE 模型**的本地推理引擎。
 
-- **显存与内存协作**：**16 GB 显存 + 系统内存**运行 Qwen3.8-Flash-Next，热点专家驻留显存。
-- **原生推理后端**：自研 **Orca L0** Level Zero 后端，优化专家缓存、XMX 计算与 MTP 推测解码。
-- **实测性能提升**：Windows / A770 固定短代码预热后，原 SYCL → Orca L0 **41.42 → 50.54 tok/s（+22.01%）**。[测试条件与记录](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/orca-anchor50-2026-10-31.md)。
+- **显存与内存协作**：**16 GB 显存 + 系统内存**运行 Qwen3.8-Flash-Next，热点专家驻留显存，结合 XMX 计算与 MTP 推测解码。
+- **原生推理后端**：**Orca L0** 为首选，**Orca Direct** 为实验路径；后者在 Windows 下编码 GPU 命令、经 D3DKMT 提交，执行时不依赖 SYCL、UR、Level Zero 或 Intel GPU 用户态驱动。[运行路径与状态](https://github.com/orca-zhang/Strata-A770#runtime-call-paths)。
+
+**Orca L0 相对原 SYCL 后端的吞吐提升：**
+
+| 测试场景 | decode 吞吐增幅 | prefill 吞吐增幅 |
+| --- | ---: | ---: |
+| Code2K | **+40.78%–41.01%** | **+54.35%–54.55%** |
+| Prose2K | **+49.12%–49.31%** | **+52.72%–54.42%** |
+
+上表比较 **2026-11-04 校正后的 SYCL** 与 **2026-11-08 Orca L0 配置**：Windows / A770，固定 **2048 输入 / 128 输出 token**，预热后测量。数据来自同一台机器的不同测试轮次，反映包含版本、缓存容量与 MTP 策略差异的整版收益。[测试条件与原始数据](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl)。
+
+**实验性 Orca Direct 的 prefill 记录**：11 月 4–5 日的另一组跨轮次对照中，Code2K / Prose2K 相对 SYCL 分别提升 **71.26%–72.85% / 70.08%–71.53%**，对应当时的冻结构建与配置。[Direct 测试记录](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45)。
 
 ### 🤖 [ZimaOS-Blue](https://github.com/IceWhaleTech/ZimaOS-Blue)
 
@@ -133,12 +143,43 @@
 - **量到函数、代码块与对象生命周期**：单头文件 C++ 剖析器，通过 RAII 作用域埋点与原子统计支持递归和多线程，可在运行时打印、保存和清空统计。
 - **持续用于实战的优化工具**：为内部瓶颈定位而开发，现用于 Strata-A770 的 verifier、MTP、专家执行与缓存耗时分析，指导融合与调度实验；性能收益通过关闭剖析后的复测确认。[实际剖析记录](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/ezpp-decode2k-2026-10-26.md)。
 
-## 硬件产出与实践学习
+## 硬件设计与实践
 
-- **AI BMC Lite：样板设计**：完成 **42 × 40 mm、四层 ESP32-S3 控制板**设计，覆盖 **8 路 NTC、2 路 PWM**、主机电源键及外置 GPU 电源同步；交付原理图、PCB、Gerber、BOM 与装配文档，原生 **ERC / DRC 记录均为 0**。固件、主机服务联调与样板实测待完成。
-- **GPU 供电转接板：原型工程**：设计 **5 类 EPS / PCIe / 线缆输入转接板，15 块拼入 100 × 100 mm 面板**，包含 MI210 EPS 转向板；完成布局与导出检查，连接器装配和满载温升仍待实测。
-- **SXM2 / NVLink：互连研究**：推进多 GPU 载板 / 桥接板布局与布线工具，实践引脚映射交叉核对、差分等长、阻抗 / 叠层计算与回流路径分析；布线继续推进，通道 SI 与实卡链路训练待验证。
-- **算力硬件实机实践**：围绕 NVIDIA Tesla、AMD Instinct MI50 等算力卡开展风冷 / 水冷、供电适配及硬件改装，贯通驱动、运行库与推理框架部署排障；持续积累**供电、热设计、嵌入式控制与高速互连**经验。
+### 🌡️ 四路 NTC 风扇温控板
+
+<p align="center">
+  <a href="./NTC4-PWM-board.png"><img src="./NTC4-PWM-board.png" alt="四路 NTC 温控板功能介绍与正反面设计渲染" width="46%" /></a>
+  <a href="./NTC4-PWM-cable.png"><img src="./NTC4-PWM-cable.png" alt="四路 NTC 成品温控线结构与接线示意" width="46%" /></a>
+</p>
+<p align="center">
+  <sub>温控板设计渲染与成品温控线结构示意，点击查看大图。</sub>
+</p>
+
+为计算卡散热改装与 DIY 风扇调速设计的纯模拟温控小板。
+
+- **四点测温、最高温优先**：最多接入 **4 路 50 kΩ B3950 NTC 探头**，按最高温度输出一路约 **25 kHz PWM** 风扇控制信号。
+- **小尺寸、免烧录**：约 **11 × 10 mm**，稳压 **12 V** 供电，无需 MCU 或固件。四层板、正面 **12 颗贴片件**、背面接线；已完成 **100 × 100 mm、72 拼**设计及 BOM、Gerber、贴片资料。
+- **固定温控曲线**：标称低温占空比约 **30%**，约 **33℃ 起调、61℃ 达到满占空比**。曲线来自行为仿真，首板仍需实测校准；PWM 占空比不等于实际转速。
+
+### 算力硬件实机实践
+
+围绕 NVIDIA Tesla、AMD Instinct MI50 等算力卡开展风冷 / 水冷、供电适配及硬件改装，贯通驱动、运行库与推理框架部署排障；持续积累**供电、热设计、嵌入式控制与高速互连**经验。
+
+### 🧰 工作台与 AI 硬件
+
+最近，我在用 **AI 辅助设计电路板**，也准备了一套自己的硬件工作台：
+
+- **电路装配与返修**：SMT 贴片机、回流焊机、返修台、高频热风枪等。
+- **结构加工与打样**：3D 打印机、CNC 机床、台锯等。
+
+我想在 **AI 硬件**领域继续深耕，把代码、电路和加工装配连起来，做一些不一样的东西。
+
+### ❄️ 计算卡散热改装小店
+
+我也在闲鱼经营一家**中低端计算卡散热改装**小店。在这个细分领域，我觉得如今已经可以说做到了**国内前五**。靠着不一样的思路，持续打磨更专业的测试数据、更高的性价比和更好的性能。
+
+- **售后服务**：一年内包退包换、免费换新。
+- **海外订单**：欢迎海外朋友联系下单，可安排专业、靠谱的海外转运，目前业务已覆盖**东南亚、澳大利亚、加拿大**等地。
 
 ## 更多开源项目
 
@@ -164,11 +205,17 @@
 
 ## 联系
 
-欢迎技术交流与开源合作：[orca.zhang@yahoo.com](mailto:orca.zhang@yahoo.com)。
+如果你对我的仓库感兴趣，关注的不只是 Star 数量，我很希望有机会和你“面对面”聊聊其中的 **know-how**：设计上的取舍、踩过的坑，以及那些藏在代码背后的想法。
+
+我知道，有很多人和我一样，喜欢很 cool 的代码和很 cool 的事情，也正在使用、研究和欣赏这些好玩的东西。欢迎来交流，也欢迎一起动手做点不一样的东西。
+
+技术交流、开源合作或硬件改装咨询，都可以联系：[orca.zhang@yahoo.com](mailto:orca.zhang@yahoo.com)。
+
+## GitHub 统计
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=orca-zhang&amp;hide=html&amp;layout=compact" alt="常用编程语言" />
-  <img src="https://github-readme-stats.vercel.app/api?username=orca-zhang&amp;count_private=true&amp;line_height=20" alt="GitHub 统计" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=orca-zhang&amp;hide=html&amp;layout=compact" alt="常用编程语言" height="150" />
+  <img src="https://github-readme-stats.vercel.app/api?username=orca-zhang&amp;count_private=true&amp;line_height=20" alt="GitHub 统计" height="150" />
 </p>
 
 <p align="center">

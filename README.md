@@ -39,28 +39,38 @@ I design, build and operate infrastructure for distributed storage, enterprise d
 
 - **Native inference stack delivered**: Released [**Orca L0**](https://github.com/orca-zhang/Strata-A770/tree/main/orca-l0), a standalone MIT-licensed **Level Zero runtime and kernel compiler adapter**, integrated into **125B MoE inference on A770 16 GB + system RAM**. Host execution does not link SYCL, Unified Runtime or oneMKL.
 - **671B model deployment**: Optimized ktransformers to run the complete **DeepSeek R1 671B** model at **28 tok/s, single request**; Q2_K_XL on dual EPYC 9275F, 1 TB RAM and one RTX 4090 48 GB.
-- **Measured native backend gains**: Windows / A770 fixed short-code decode **41.42 → 50.54 tok/s (+22.01%)**, with matching complete outputs across 45 requests. In a separate controlled experiment, XMX two-expert prefill cut TTFT by **14.46% for Code2K / 9.36% for Long8K**. [Decode evidence](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/orca-anchor50-2026-10-31.md) · [Prefill evidence](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/orca-prefill-2026-10-31.md).
+- **Performance gains over the original SYCL backend**: With fixed **2048 input / 128 output tokens** on Windows / A770, Orca L0 improves **decode throughput by 40.78%–49.31% and prefill throughput by 52.72%–54.55%** across Code2K / Prose2K. These compare the November 4 SYCL and November 8 L0 versions across measurement cohorts on the same machine, including cache and MTP policy differences. [Conditions and raw evidence](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl).
 - **Deployment & embedding efficiency**: Trimmed the Intel SYCL inference distribution from **10.6 GB to 59 MB**. Distilled BGE-M3 into a **4-layer INT8 model, 2.27 GB → 150 MB**, with measured local embedding latency **200 → 20 ms/text**.
 - **LLM protocol interoperability**: Delivered a gateway translating **4 client protocols into 4 upstream formats**, handling third-party relay differences in tool schemas, argument payloads, call IDs and streaming events.
 
 ## Selected work
 
-### 📂 [filens](https://github.com/IceWhaleTech/filens)
+### 📂 [filens](https://github.com/orca-zhang/filens)
 
-A file-understanding layer shared by an Agent CLI and browser-local preview engines.
+A local file CLI for Agents and a pure frontend preview engine, sharing a Rust / WASM conversion core. Files stay on your device. [Try it online](https://filens-six.vercel.app/?lang=en).
 
-- **One conversion core, two hosts**: Rust / WASM processing shared by the native CLI and browser; parsing and rendering require **no file upload**.
-- **Format-specific engineering**: Direct PPTX and modern iWork parsing, CAD / STEP geometry, RAW development and metadata-aware panorama handling.
-- **Evidence for Agents**: Original passages, document structure, available OCR coordinates, nested-archive search and JSON / Markdown output.
-- **Load by capability**: Format engines and workers load on demand; the standalone single-JS preview runtime is **2.83 MB Brotli**, including Vue, styles, workers and WASM. [Build measurements](https://github.com/IceWhaleTech/filens#pure-frontend-previews).
+- **Evidence for Agents**: The CLI covers **349 file extensions**, with local reading, OCR, conversion and nested-archive search. Outputs include original passages, document structure, available page coordinates and JSON / Markdown.
+- **Complex formats, local previews**: The browser covers **450 file extensions**, including Office, modern iWork, PDF, CAD / STEP, 3D, RAW and panoramic photos / video, through direct preview or local WASM conversion. [Coverage and limits](https://github.com/orca-zhang/filens/blob/main/docs/support-matrix.md).
+- **Integration and offline use**: Vue / JavaScript APIs, iOS / Android SDKs and a DeepSeek Harness plugin; the CLI can export self-contained HTML with the original file and preview engine included.
+- **Load by capability**: Split modules load on demand, or use the all-in-one JS build. Preview 0.3.7's main single-JS runtime is **3.40 MB Brotli**, including Vue, styles, workers and WASM; optional RAR / 7z assets add **0.36 MB**. [Build measurements](https://github.com/orca-zhang/filens/blob/main/docs/preview-build-sizes.json).
 
 ### 🧠 [Strata-A770](https://github.com/orca-zhang/Strata-A770)
 
 Local inference for a **125B MoE model** on Intel Arc A770.
 
-- **GPU and system memory**: **16 GB VRAM + system RAM** runs Qwen3.8-Flash-Next, keeping hot experts in VRAM.
-- **Native inference**: Custom **Orca L0** Level Zero backend, with optimized expert caching, XMX compute and MTP speculative decoding.
-- **Measured speedup**: Original SYCL → Orca L0 **41.42 → 50.54 tok/s (+22.01%)**, on a fixed short-code benchmark after warmup on Windows / A770. [Benchmark and conditions](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/orca-anchor50-2026-10-31.md).
+- **GPU and system memory**: **16 GB VRAM + system RAM** runs Qwen3.8-Flash-Next, keeping hot experts in VRAM and using XMX compute and MTP speculative decoding.
+- **Native backends**: **Orca L0** is preferred; **Orca Direct** is experimental. Direct encodes GPU commands and submits through Windows D3DKMT, without SYCL, UR, Level Zero or Intel's GPU user-mode driver at execution time. [Paths and status](https://github.com/orca-zhang/Strata-A770#runtime-call-paths).
+
+**Orca L0 throughput gains over the original SYCL backend:**
+
+| Scenario | Decode throughput gain | Prefill throughput gain |
+| --- | ---: | ---: |
+| Code2K | **+40.78%–41.01%** | **+54.35%–54.55%** |
+| Prose2K | **+49.12%–49.31%** | **+52.72%–54.42%** |
+
+The table compares the **corrected November 4, 2026 SYCL build** with the **November 8 Orca L0 configuration**: Windows / A770, fixed **2048 input / 128 output tokens**, measured after warmup. Results come from separate measurement cohorts on the same machine and reflect whole-version gains, including version, cache capacity and MTP policy differences. [Conditions and raw data](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl).
+
+**Experimental Orca Direct prefill results**: A separate November 4–5 cross-cohort comparison records **71.26%–72.85% / 70.08%–71.53%** gains over SYCL for Code2K / Prose2K, using the frozen builds and configurations from that stage. [Direct measurements](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45).
 
 ### 🤖 [ZimaOS-Blue](https://github.com/IceWhaleTech/ZimaOS-Blue)
 
@@ -133,12 +143,43 @@ Lightweight content-addressable object storage with **client-side data processin
 - **Measure functions, blocks and object lifetimes**: Header-only C++ instrumentation with RAII scopes and atomic statistics, supporting recursion and multiple threads, with runtime print / save / clear controls.
 - **An optimization workhorse**: Built for internal bottleneck diagnosis; now used in Strata-A770 to isolate verifier, MTP, expert execution and cache costs, guiding fusion and scheduling experiments. Gains are checked with profiling disabled. [Applied profiling](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/ezpp-decode2k-2026-10-26.md).
 
-## Hardware projects & applied learning
+## Hardware design & hands-on work
 
-- **AI BMC Lite — prototype design**: Designed a **42 × 40 mm, four-layer ESP32-S3 board** with **8 NTC inputs, 2 PWM outputs**, host power-button control and external GPU power synchronization. Delivered schematics, PCB, Gerbers, BOM and assembly documents; recorded native **ERC / DRC: 0**. Firmware, host-service integration and sample validation remain to be completed.
-- **GPU power adapters — prototype artifacts**: Designed **5 EPS / PCIe / wire-input variants in a 100 × 100 mm, 15-board panel**, including an MI210 EPS turn adapter. Completed layout and export checks; connector fit and full-load thermal validation are pending.
-- **SXM2 / NVLink — interconnect research**: Developed PCB layouts and routing tools for multi-GPU carrier / bridge designs. Applied pin-map cross-checking, differential-pair matching, impedance / stackup calculations and return-path analysis. Routing is ongoing; channel SI and physical link training are pending.
-- **Hands-on GPU systems**: NVIDIA Tesla and AMD Instinct MI50 cooling, power adaptation and hardware modifications, followed through driver, runtime and inference-framework bring-up. These projects deepen my practical understanding of **power delivery, thermals, embedded control and high-speed interconnects**.
+### 🌡️ Four-input NTC fan controller
+
+<p align="center">
+  <a href="./NTC4-PWM-board.png"><img src="./NTC4-PWM-board.png" alt="Four-input NTC controller features and front/back design renderings" width="46%" /></a>
+  <a href="./NTC4-PWM-cable.png"><img src="./NTC4-PWM-cable.png" alt="Four-input NTC fan cable assembly and wiring illustration" width="46%" /></a>
+</p>
+<p align="center">
+  <sub>Board design renderings and cable assembly illustration. Click to enlarge.</sub>
+</p>
+
+A fully analog fan controller designed for compute-card cooling modifications and DIY builds.
+
+- **Four probes, highest temperature first**: Accepts up to **four 50 kΩ B3950 NTC probes** and uses the highest temperature to drive one fan-control output at approximately **25 kHz PWM**.
+- **Small, with no firmware to flash**: Roughly **11 × 10 mm**, running on **regulated 12 V**, with no MCU. The four-layer board has **12 surface-mount components** on the front and wiring pads on the back; the **100 × 100 mm, 72-board panel**, BOM, Gerbers and placement files are complete.
+- **Fixed temperature curve**: Nominally about **30% duty at low temperatures**, ramping from around **33°C** to **100% duty around 61°C**. The curve comes from behavioral simulation; first-board measurement and calibration remain pending. PWM duty is separate from actual fan RPM.
+
+### Hands-on GPU systems
+
+NVIDIA Tesla and AMD Instinct MI50 cooling, power adaptation and hardware modifications, followed through driver, runtime and inference-framework bring-up. These projects deepen my practical understanding of **power delivery, thermals, embedded control and high-speed interconnects**.
+
+### 🧰 Workshop & AI hardware
+
+Lately I've been using **AI to help design circuit boards** and have equipped my own hardware workshop:
+
+- **Electronics assembly and repair**: SMT pick-and-place machine, reflow oven, rework station, high-frequency hot-air gun and more.
+- **Mechanical prototyping and machining**: 3D printer, CNC machine, table saw and more.
+
+I want to go deeper into **AI hardware**, bringing code, circuits, machining and assembly together to make something different.
+
+### ❄️ Compute-card cooling shop
+
+I also run a Xianyu shop specializing in **cooling modifications for low- and mid-range compute cards**. In this niche, I'd place my shop among **China's top five**. Different ideas have led to more rigorous test data, better value and better performance.
+
+- **After-sales service**: One-year returns and exchanges, including free replacements with new units.
+- **Overseas orders**: International customers are welcome to get in touch. I can arrange professional, reliable forwarding; the business currently reaches **Southeast Asia, Australia, Canada** and beyond.
 
 ## More open source
 
@@ -164,11 +205,17 @@ A Beef Wellington I learned to make in 2022. Someday I'd like to open a small Wu
 
 ## Contact
 
-For technical discussions and open-source collaboration, email [orca.zhang@yahoo.com](mailto:orca.zhang@yahoo.com).
+If my repositories interest you beyond their star counts, I'd love the chance to talk “face to face” about the **know-how** behind them: the design tradeoffs, lessons learned and ideas behind the code.
+
+I know many of you enjoy cool code and cool things as much as I do, and are using, studying and appreciating these projects. Come say hello, or let's build something different together.
+
+For technical discussions, open-source collaboration or hardware modification inquiries, email [orca.zhang@yahoo.com](mailto:orca.zhang@yahoo.com).
+
+## GitHub statistics
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=orca-zhang&amp;hide=html&amp;layout=compact" alt="Most used languages" />
-  <img src="https://github-readme-stats.vercel.app/api?username=orca-zhang&amp;count_private=true&amp;line_height=20" alt="GitHub statistics" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=orca-zhang&amp;hide=html&amp;layout=compact" alt="Most used languages" height="150" />
+  <img src="https://github-readme-stats.vercel.app/api?username=orca-zhang&amp;count_private=true&amp;line_height=20" alt="GitHub statistics" height="150" />
 </p>
 
 <p align="center">
