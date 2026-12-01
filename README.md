@@ -18,7 +18,7 @@ I design, build and operate infrastructure for distributed storage, enterprise d
 
 - **Backup & disaster recovery**: Optimized the core storage engine to deliver **+100% overall system performance**, bringing a commercial backup and disaster-recovery system to a **world-leading performance level**.
 - **Enterprise file sharing**: Led core engine development for an enterprise file-sharing platform built on a **fourth-generation distributed filesystem**. Its vendor earned **8 consecutive years of Gartner recognition**, as the **only Asia-Pacific vendor listed in its category**.
-- **Distributed object storage**: Contributed to object storage serving **1.5 PB+ of data**, optimized **Paxos / Gossip / LevelDB** based storage, and led an archival storage service from zero to launch.
+- **Distributed object storage**: Contributed to the development of an object storage system with a **daily net data inflow of over 1.5 PB**, optimized **Paxos / Gossip / LevelDB** based storage, and led an archival storage service from zero to launch.
 - **I/O optimization**: Raised 4 KB file transfer throughput from **3–4 to 13,000+ files/s** on N100 / SSD / gigabit networking; custom raw-disk reading improved filesystem operations **5–6×** and backup audits **1.9–2.2×**.
 
 ### Community services & communications
@@ -35,31 +35,41 @@ I design, build and operate infrastructure for distributed storage, enterprise d
 - **Core infrastructure ownership**: Maintained shared services, core libraries and storage infrastructure; supported **C10K connection handling**, monolith-to-microservice evolution, unit testing and CI/CD.
 - **Availability & connectivity**: Optimized P2P / relay connectivity and hardened software distribution with multiple sources, dual-stack networking and DNS / IP failover.
 
-### AI inference, native runtimes & model access
+### AI inference & model optimization
 
-- **Native inference stack delivered**: Released [**Orca L0**](https://github.com/orca-zhang/Strata-A770/tree/main/orca-l0), a standalone MIT-licensed **Level Zero runtime and kernel compiler adapter**, integrated into **125B MoE inference on A770 16 GB + system RAM**. Host execution does not link SYCL, Unified Runtime or oneMKL.
 - **671B model deployment**: Optimized ktransformers to run the complete **DeepSeek R1 671B** model at **28 tok/s, single request**; Q2_K_XL on dual EPYC 9275F, 1 TB RAM and one RTX 4090 48 GB.
-- **Performance gains over the original SYCL backend**: With fixed **2048 input / 128 output tokens** on Windows / A770, Orca L0 improves **decode throughput by 40.78%–49.31% and prefill throughput by 52.72%–54.55%** across Code2K / Prose2K. These compare the November 4 SYCL and November 8 L0 versions across measurement cohorts on the same machine, including cache and MTP policy differences. [Conditions and raw evidence](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl).
 - **Deployment & embedding efficiency**: Trimmed the Intel SYCL inference distribution from **10.6 GB to 59 MB**. Distilled BGE-M3 into a **4-layer INT8 model, 2.27 GB → 150 MB**, with measured local embedding latency **200 → 20 ms/text**.
-- **LLM protocol interoperability**: Delivered a gateway translating **4 client protocols into 4 upstream formats**, handling third-party relay differences in tool schemas, argument payloads, call IDs and streaming events.
 
 ## Selected work
 
 ### 📂 [filens](https://github.com/orca-zhang/filens)
 
-A local file CLI for Agents and a pure frontend preview engine, sharing a Rust / WASM conversion core. Files stay on your device. [Try it online](https://filens-six.vercel.app/?lang=en).
+A local file CLI for Agents and a pure frontend preview engine, sharing a Rust / WASM conversion core. Files stay on your device. [Try it online](https://filens.cc/?lang=en).
+
+<div align="center">
+  <a href="https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/project-overview.md#what-makes-filens-different">
+    <picture>
+      <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/orca-zhang/filens/37646d97c4bfeafed122ed0199575af869691b12/docs/assets/readme/highlights-mobile.en.png" />
+      <img src="https://raw.githubusercontent.com/orca-zhang/filens/37646d97c4bfeafed122ed0199575af869691b12/docs/assets/readme/highlights.en.png" alt="Four filens highlights cover natural-language tasks for Agents, truly open-source native PPTX previews, the only open-source iWork preview library with pure frontend native rendering, and camera calibration for real-time panorama video." width="640" />
+    </picture>
+  </a>
+  <p><sub>To our knowledge, as of November 24, 2026 · <a href="https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/project-overview.md#what-makes-filens-different">Capabilities and measurements</a></sub></p>
+</div>
 
 - **Evidence for Agents**: The CLI covers **349 file extensions**, with local reading, OCR, conversion and nested-archive search. Outputs include original passages, document structure, available page coordinates and JSON / Markdown.
 - **Complex formats, local previews**: The browser covers **450 file extensions**, including Office, modern iWork, PDF, CAD / STEP, 3D, RAW and panoramic photos / video, through direct preview or local WASM conversion. [Coverage and limits](https://github.com/orca-zhang/filens/blob/main/docs/support-matrix.md).
-- **Integration and offline use**: Vue / JavaScript APIs, iOS / Android SDKs and a DeepSeek Harness plugin; the CLI can export self-contained HTML with the original file and preview engine included.
-- **Load by capability**: Split modules load on demand, or use the all-in-one JS build. Preview 0.3.7's main single-JS runtime is **3.40 MB Brotli**, including Vue, styles, workers and WASM; optional RAR / 7z assets add **0.36 MB**. [Build measurements](https://github.com/orca-zhang/filens/blob/main/docs/preview-build-sizes.json).
+- **Integration and offline use** are supported through Vue / JavaScript APIs and a DeepSeek Harness plugin. The CLI can export self-contained HTML with the original file and preview engine included.
+- **CLI 0.5.8** offline downloads are **7.09–7.72 MiB for Lite** and **24.87–27.48 MiB for Full**, depending on the platform. [Release downloads](https://github.com/orca-zhang/filens/releases/tag/v0.6.8)
+- **Web preview 0.3.8** offers on-demand split modules and an all-in-one JS build. In the November 30, 2026 source build, the main JS includes Vue, styles, workers and WASM at **3.81 MB Brotli**, or **4.24 MB** with the on-demand RAR / 7z and XLSX regex assets. [Build measurements](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/preview-build-sizes.json)
+- **Mobile SDKs 0.1.9** include the full offline preview runtime. The iOS Swift Package source ZIP is **2.969 MiB** and the Android Library source ZIP is **2.973 MiB**. [SDK size measurements](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/mobile-sdk-sizes.json)
 
 ### 🧠 [Strata-A770](https://github.com/orca-zhang/Strata-A770)
 
 Local inference for a **125B MoE model** on Intel Arc A770.
 
 - **GPU and system memory**: **16 GB VRAM + system RAM** runs Qwen3.8-Flash-Next, keeping hot experts in VRAM and using XMX compute and MTP speculative decoding.
-- **Native backends**: **Orca L0** is preferred; **Orca Direct** is experimental. Direct encodes GPU commands and submits through Windows D3DKMT, without SYCL, UR, Level Zero or Intel's GPU user-mode driver at execution time. [Paths and status](https://github.com/orca-zhang/Strata-A770#runtime-call-paths).
+- **Orca L0** is the preferred backend and provides a standalone, MIT-licensed **Level Zero runtime and kernel compiler adapter**. Host execution does not link SYCL, Unified Runtime or oneMKL. [Runtime source](https://github.com/orca-zhang/Strata-A770/tree/main/orca-l0).
+- **Orca Direct** is experimental. It encodes GPU commands and submits them through Windows D3DKMT, without SYCL, UR, Level Zero or Intel's GPU user-mode driver at execution time. [Paths and status](https://github.com/orca-zhang/Strata-A770#runtime-call-paths).
 
 **Orca L0 throughput gains over the original SYCL backend:**
 
@@ -72,11 +82,22 @@ The table compares the **corrected November 4, 2026 SYCL build** with the **Nove
 
 **Experimental Orca Direct prefill results**: A separate November 4–5 cross-cohort comparison records **71.26%–72.85% / 70.08%–71.53%** gains over SYCL for Code2K / Prose2K, using the frozen builds and configurations from that stage. [Direct measurements](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45).
 
+### 🐋 [orcas](https://github.com/orcastor/orcas)
+
+Lightweight content-addressable object storage with **client-side data processing and batching by default**. **Work in progress.**
+
+- **End-to-end encryption**: User-controlled keys; the SDK encrypts each chunk before upload and decrypts it on read.
+- **Compression that earns its cost**: Skip recognized compressed formats; test the first chunk and disable compression if it does not shrink. Compress before encrypting.
+- **Staged content deduplication**: File size and header XXH3 filter candidates before full XXH3 / SHA-256 checks; content references enable instant uploads and reuse across versions.
+- **Batching through the storage path**: Batch reference checks and metadata updates, deduplicate within an upload batch, pack small files and chunk large ones to reduce round trips and per-file I/O.
+
+## ZimaOS
+
 ### 🤖 [ZimaOS-Blue](https://github.com/IceWhaleTech/ZimaOS-Blue)
 
 A local-first Go Agent runtime with **19 MB** idle memory. The design centers on **observable execution, controlled budgets and evidence before promotion**.
 
-- **Make protocol compatibility operational**: Convert across **OpenAI Chat Completions, Responses, Anthropic Messages and Gemini**; normalize relay-specific tool schemas, empty arguments, call / result IDs and SSE events. Compatibility handling sits alongside provider verification, failover and circuit breakers. [Schema normalization](https://github.com/IceWhaleTech/ZimaOS-Blue/blob/HEAD/server/internal/toolschema/openai_compat.go).
+- The **LLM gateway** translates among **OpenAI Chat Completions, Responses, Anthropic Messages and Gemini**, supporting **4 client protocols × 4 upstream formats**. It normalizes relay-specific tool schemas, argument payloads (including empty arguments), call / result IDs and SSE events. Compatibility handling sits alongside provider verification, failover and circuit breakers. [Schema normalization](https://github.com/IceWhaleTech/ZimaOS-Blue/blob/HEAD/server/internal/toolschema/openai_compat.go).
 - **Evaluate the whole execution path**: One candidate and a fixed baseline connect selector, execution, budget and cutover-readiness gates, keeping routing decisions and execution results comparable.
 - **Native capabilities before model calls**: Route voice, OCR, PDF, document conversion and media work through local tools; use model reasoning where the workflow needs it.
 - **Treat web access as stateful execution**: `HTTP → proxy extraction → browser` fallback, challenge detection, cookie / session reuse and multiple browser engines handle real-site failures.
@@ -90,16 +111,34 @@ An experimental Go control plane for local inference, developed alongside Blue.
 - **Evaluation tools already built**: Task-level Harness cases and runners for tool calling and grounded QA, alongside performance / quality comparisons for model and runtime candidates.
 - **Roadmap**: Network-attached GPUs; Harness-guided dynamic quantization tuned to local hardware, memory and task-quality budgets; an AI BMC suite; transparent device sleep / wake orchestration.
 
-### 🐋 [orcas](https://github.com/orcastor/orcas)
+### 🔗 Zima Share
 
-Lightweight content-addressable object storage with **client-side data processing and batching by default**. **Work in progress.**
+Link sharing for ZimaOS Files and Photos, with file browsing, media previews and batch downloads from a NAS to the browser.
 
-- **End-to-end encryption**: User-controlled keys; the SDK encrypts each chunk before upload and decrypts it on read.
-- **Compression that earns its cost**: Skip recognized compressed formats; test the first chunk and disable compression if it does not shrink. Compress before encrypting.
-- **Staged content deduplication**: File size and header XXH3 filter candidates before full XXH3 / SHA-256 checks; content references enable instant uploads and reuse across versions.
-- **Batching through the storage path**: Batch reference checks and metadata updates, deduplicate within an upload batch, pack small files and chunk large ones to reduce round trips and per-file I/O.
+- With **relay-first connection setup**, the browser can receive data over an encrypted relay while probing for a direct WebRTC path in the background. Transfers can resume over another path, retaining verified ranges and enforcing authorization, source-version and integrity checks.
+- **Production receiver startup** reached a median first contentful paint (FCP) of **312 ms** in fresh desktop Chrome 158 sessions. On simulated mobile under a slow-network profile, median FCP was **1.044 s** and 12 real file rows became visible at a median of **1.407 s**, with five runs per scenario.
+- **Share management queries** for 50 shares fell from **1.544–1.564 s to 8.6–9.4 ms** on one device's authenticated gateway API. The full 116-share response fell from **1.552 s to 12.0–12.3 ms** and matched the previous response.
+- **Progressive photo loading** displays batches of 160 px thumbnails before requesting sharper versions as needed. In fresh mobile-viewport sessions against the same 114-photo NAS share, the first eight decoded images appeared in **2.08–2.73 s, down from 10.01–10.25 s**, across two runs per version.
+- **On-demand super-resolution** supports **2× and 4× upscaling**. In data-saving mode, the 2× path loads a WASM Worker after scrolling stops for 200 ms and enhances visible thumbnails within device, pixel and latency budgets. The first 2× activation loads about **14.2 kB gzipped**. In local Chromium tests on an Apple M4 Pro, 2× super-resolution improved PSNR by **0.22–0.62 dB** across three sample photos compared with direct browser scaling.
+
+### 📸 ZimaOS Photos
+
+A local AI media platform for NAS and private storage, covering media discovery, indexing, intelligent search, previews and album sharing.
+
+- **Local hybrid search** extracts text, objects and scene descriptions on-device with NCNN OCR, YOLO and a vision-language model. It combines Manticore full-text search, structured filters and an **8-bit HNSW index of 384-dimensional BGE embeddings**, using normalized reciprocal rank fusion for natural-language queries, text-in-image search and jumps to matching video keyframes.
+- **Browsing a 100,000-item gallery** uses Worker-based layout, viewport virtualization and scroll-direction-aware thumbnail prefetching. In a scripted scroll test with a synthetic gallery and **4× CPU slowdown**, total main-thread task time fell **30%–62%** across four desktop and mobile layout scenarios.
+- **Media detection and thumbnailing** classify inputs across **124 file extensions**, probing up to **8 KiB** to identify some files with missing or incorrect extensions. Cold thumbnail generation for a 24 MP HEIC fell from **1.98 s to 0.74 s**, and allocations for extracting an embedded TIFF preview fell from **64 MiB to under 2 MiB**.
+- **Peak memory during media processing** is bounded through native HEIF decode and scaling, concurrency limits and process isolation. In isolated N100 tests, median peak RSS across four concurrent HEIF sources fell from **761.96 MiB to 142.28 MiB**.
 
 ## Systems libraries & design decisions
+
+### 🦂 [Manticore Search](https://github.com/manticoresoftware/manticoresearch)
+
+Two upstream PRs for query performance remain open.
+
+- **DocID point and batch lookups** build a memory-bounded DocID → RowID cache on repeated sparse queries. In a 200,000-row single-ID benchmark on Intel N100, enabling a 4 MiB cache in the same build raised **QPS by 30.29%** and cut **server CPU time per query by 26.87%**. [PR #5042](https://github.com/manticoresoftware/manticoresearch/pull/5042)
+- **Adaptive docstore block caching** admits decoded blocks on repeat access and reclaims mapped memory from cold blocks as the working set shrinks. After access narrowed to 20,000 hot rows in a 5-million-row benchmark, process RSS was **167.9 MiB** with adaptive caching and **772.9 MiB** with the fixed policy, both with a 512 MiB cache ceiling. [Benchmark report](https://github.com/orca-zhang/manticoresearch/blob/ef20e8f8ec7bafa740eb2d5f8b1201e1e3dbad59/review/docid-tls/adaptive-docstore-2026-11-14/REPORT.md)
+- **Thread-local docstore reader caching** reuses reader lookups for the same session and index, avoiding repeated registry locking during stored-field reads. In a 20,000-row Apple M4 Pro test with eight clients and 256 rows returned per query, **QPS rose 13.09%** with the block cache disabled and was nearly flat with the default block cache. [PR #5045](https://github.com/manticoresoftware/manticoresearch/pull/5045)
 
 ### 💉 [yapi](https://github.com/ez8-co/yapi)
 
@@ -115,6 +154,13 @@ Lightweight content-addressable object storage with **client-side data processin
 
 - **A handle and a mapped view are different owners**: Inspect both open handles and memory-mapped views to handle locks that survive closing a file handle, entirely in user mode.
 - **Handle Windows edge cases**: Reserved / malformed names, trailing dots or spaces, UNC paths and cross-bitness operations; avoid scan stalls on blocking special handles.
+
+### 📦 [unpack](https://github.com/orca-zhang/unpack)
+
+A **Rust** toolkit for static executable analysis and unpacking, available as a CLI, a Rust library and a Go SDK that embeds the core via cgo.
+
+- **Format support** spans **22 built-in formats**, with **five native decoders** and unpacking through the official UPX backend. [Format list](https://github.com/orca-zhang/unpack#formats)
+- **Layered unpacking** processes nested packing layers and records the detection evidence for each layer.
 
 ### 💜 [influxdb-cpp](https://github.com/orca-zhang/influxdb-cpp)
 
@@ -141,6 +187,7 @@ Lightweight content-addressable object storage with **client-side data processin
 ### 🔬 [ezpp](https://github.com/ez8-co/ezpp)
 
 - **Measure functions, blocks and object lifetimes**: Header-only C++ instrumentation with RAII scopes and atomic statistics, supporting recursion and multiple threads, with runtime print / save / clear controls.
+- **Agent-assisted profiling** exports JSON call trees, and `ezpp_hotspots.py` generates a local hotspot summary with source locations, call counts, nanosecond timings and parent call paths. The `ezpp-profile` skill helps agents pinpoint bottlenecks, compare profiles and suggest the next measurement.
 - **An optimization workhorse**: Built for internal bottleneck diagnosis; now used in Strata-A770 to isolate verifier, MTP, expert execution and cache costs, guiding fusion and scheduling experiments. Gains are checked with profiling disabled. [Applied profiling](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/ezpp-decode2k-2026-10-26.md).
 
 ## Hardware design & hands-on work
@@ -178,8 +225,9 @@ I want to go deeper into **AI hardware**, bringing code, circuits, machining and
 
 I also run a Xianyu shop specializing in **cooling modifications for low- and mid-range compute cards**. In this niche, I'd place my shop among **China's top five**. Different ideas have led to more rigorous test data, better value and better performance.
 
-- **After-sales service**: One-year returns and exchanges, including free replacements with new units.
-- **Overseas orders**: International customers are welcome to get in touch. I can arrange professional, reliable forwarding; the business currently reaches **Southeast Asia, Australia, Canada** and beyond.
+I've collaborated with several universities and research institutes on compute-card cooling modifications. Collaborators include Tsinghua University, Shanghai Jiao Tong University, Zhejiang University, Beihang University, Shanghai Maritime University, the University of Science and Technology Beijing, Southern University of Science and Technology, and an aviation research institute in Wuxi (listed in no particular order).
+
+International customers are welcome to get in touch to place an order. I can arrange reliable international forwarding and already serve **Southeast Asia, Australia, Canada** and beyond.
 
 ## More open source
 

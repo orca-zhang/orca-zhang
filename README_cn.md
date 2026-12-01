@@ -18,7 +18,7 @@
 
 - **备份与容灾**：优化核心存储引擎，推动商用备份容灾系统**整体性能提升 100%**，达到**世界领先水平**。
 - **企业级网盘**：主导核心引擎研发，支撑基于**第四代分布式文件系统**构建的企业级网盘；其厂商**连续 8 年获得 Gartner 上榜认可**，为该类别**亚太地区唯一上榜厂商**。
-- **分布式对象存储**：参与承载 **1.5 PB+ 数据**的对象存储研发，优化基于 **Paxos / Gossip / LevelDB** 的存储系统，并主导归档存储服务从零到上线。
+- **分布式对象存储**：参与研发**日净流入量超过 1.5 PB** 的对象存储系统，优化基于 **Paxos / Gossip / LevelDB** 的存储系统，并主导归档存储服务从零到上线。
 - **I/O 链路优化**：在 N100 / SSD / 千兆网络环境，将 4 KB 小文件传输从 **3–4 提升至 13,000+ files/s**；通过自研裸磁盘读取库，使文件系统操作提升 **5–6 倍**、备份审计提升 **1.9–2.2 倍**。
 
 ### 社区服务与通信平台
@@ -35,31 +35,41 @@
 - **基础架构长期维护**：维护公共服务、核心基础库与存储基础设施，覆盖 **C10K 连接处理**、单体向微服务演进、单元测试与 CI/CD。
 - **可用性与连接质量**：优化 P2P / 中继网络连接，通过多源、双栈、DNS / IP 故障切换增强分发链路可用性。
 
-### AI 推理、原生运行时与模型接入
+### AI 推理与模型优化
 
-- **交付原生推理栈**：开源 [**Orca L0**](https://github.com/orca-zhang/Strata-A770/tree/main/orca-l0)，交付可独立构建、MIT 授权的 **Level Zero 运行时与内核编译适配器**，接入 **A770 16 GB 显存 + 系统内存上的 125B MoE 推理**；宿主执行不链接 SYCL、Unified Runtime 或 oneMKL。
 - **671B 完整模型部署**：优化 ktransformers，**DeepSeek R1 671B 完整模型单请求 decode 达 28 tok/s**；Q2_K_XL，双路 EPYC 9275F、1 TB 内存与单张 RTX 4090 48 GB。
-- **相对原 SYCL 后端的性能提升**：Windows / A770 固定 **2048 输入 / 128 输出 token**，Orca L0 在 Code2K / Prose2K 上的 **decode 吞吐提升 40.78%–49.31%，prefill 吞吐提升 52.72%–54.55%**。采用 11 月 4 日 SYCL 与 11 月 8 日 L0 的同机跨轮次整版对照，包含缓存与 MTP 策略等差异。[测试条件与原始记录](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl)。
 - **交付体积与 Embedding 效率**：将 Intel SYCL 推理分发包从 **10.6 GB 精简至 59 MB**；将 BGE-M3 蒸馏为 **4 层 INT8，体积 2.27 GB → 150 MB**，本地 Embedding 实测延迟 **200 → 20 ms/text**。
-- **LLM 协议互通**：实现 **4 种入口 × 4 种上游协议转换**，兼容第三方中转站在工具 schema、参数载荷、调用 ID 与流式事件上的差异。
 
 ## 精选作品
 
 ### 📂 [filens](https://github.com/orca-zhang/filens)
 
-面向 Agent 的本地文件 CLI 与纯前端预览引擎，复用 Rust / WASM 转换核心，文件留在本地。[在线体验](https://filens-six.vercel.app/?lang=zh-CN)。
+面向 Agent 的本地文件 CLI 与纯前端预览引擎，复用 Rust / WASM 转换核心，文件留在本地。[在线体验](https://filens.cc/?lang=zh)。
+
+<div align="center">
+  <a href="https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/project-overview.zh-CN.md#filens-的独特能力">
+    <picture>
+      <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/orca-zhang/filens/37646d97c4bfeafed122ed0199575af869691b12/docs/assets/readme/highlights-mobile.zh-CN.png" />
+      <img src="https://raw.githubusercontent.com/orca-zhang/filens/37646d97c4bfeafed122ed0199575af869691b12/docs/assets/readme/highlights.zh-CN.png" alt="filens 四大亮点包括自然语言调用文件能力、唯一真正开源的 PPTX 原生预览、唯一开源且支持纯前端原生渲染的 iWork 预览库，以及厂商标定与实时全景视频。" width="640" />
+    </picture>
+  </a>
+  <p><sub>据我们所知，截至 2026-11-24 · <a href="https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/project-overview.zh-CN.md#filens-的独特能力">能力与实测</a></sub></p>
+</div>
 
 - **给 Agent 提供证据**：CLI 覆盖 **349 种文件扩展名**，支持本地读取、OCR、转换与嵌套压缩包搜索，输出原文片段、文档结构、可用的页面坐标及 JSON / Markdown。
 - **复杂格式也能本地预览**：浏览器覆盖 **450 种文件扩展名**，包括 Office、现代 iWork、PDF、CAD / STEP、3D、RAW 与全景照片 / 视频；支持直接预览或本地 WASM 转换，具体能力见[格式支持与限制](https://github.com/orca-zhang/filens/blob/main/docs/support-matrix.md)。
-- **集成与离线使用**：提供 Vue / JavaScript 接口、iOS / Android SDK 与 DeepSeek Harness 插件；CLI 可导出包含原文件和预览引擎的自包含 HTML。
-- **按能力加载**：前端提供分包按需加载与单 JS 两种构建；preview 0.3.7 的单 JS 主体 **Brotli 后 3.40 MB**，包含 Vue、样式、Worker 与 WASM，RAR / 7z 可选资源另计 **0.36 MB**。[构建体积记录](https://github.com/orca-zhang/filens/blob/main/docs/preview-build-sizes.json)。
+- **集成与离线使用**　提供 Vue / JavaScript 接口与 DeepSeek Harness 插件。CLI 可导出包含原文件和预览引擎的自包含 HTML。
+- **CLI 0.5.8** 的官方离线包下载体积为 **Lite 7.09–7.72 MiB**、**Full 24.87–27.48 MiB**，随平台而异。[发布包](https://github.com/orca-zhang/filens/releases/tag/v0.6.8)
+- **Web 预览 0.3.8** 提供分包按需加载与单 JS 两种构建。2026-11-30 源码构建的单 JS 主体含 Vue、样式、Worker 与 WASM，Brotli 后为 **3.81 MB**，计入按需加载的 RAR / 7z 和 XLSX 正则资源后合计 **4.24 MB**。[构建体积记录](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/preview-build-sizes.json)
+- **移动端 SDK 0.1.9** 提供完整离线预览。iOS Swift Package 的源码 ZIP 为 **2.969 MiB**，Android Library 的源码 ZIP 为 **2.973 MiB**。[SDK 体积记录](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/mobile-sdk-sizes.json)
 
 ### 🧠 [Strata-A770](https://github.com/orca-zhang/Strata-A770)
 
 在 Intel Arc A770 上运行 **125B MoE 模型**的本地推理引擎。
 
 - **显存与内存协作**：**16 GB 显存 + 系统内存**运行 Qwen3.8-Flash-Next，热点专家驻留显存，结合 XMX 计算与 MTP 推测解码。
-- **原生推理后端**：**Orca L0** 为首选，**Orca Direct** 为实验路径；后者在 Windows 下编码 GPU 命令、经 D3DKMT 提交，执行时不依赖 SYCL、UR、Level Zero 或 Intel GPU 用户态驱动。[运行路径与状态](https://github.com/orca-zhang/Strata-A770#runtime-call-paths)。
+- **Orca L0**：首选后端，提供可独立构建、MIT 授权的 **Level Zero 运行时与内核编译适配器**。宿主执行不链接 SYCL、Unified Runtime 或 oneMKL。[运行时代码](https://github.com/orca-zhang/Strata-A770/tree/main/orca-l0)。
+- **Orca Direct**：实验后端，在 Windows 下编码 GPU 命令、经 D3DKMT 提交，执行时不依赖 SYCL、UR、Level Zero 或 Intel GPU 用户态驱动。[运行路径与状态](https://github.com/orca-zhang/Strata-A770#runtime-call-paths)。
 
 **Orca L0 相对原 SYCL 后端的吞吐提升：**
 
@@ -72,11 +82,22 @@
 
 **实验性 Orca Direct 的 prefill 记录**：11 月 4–5 日的另一组跨轮次对照中，Code2K / Prose2K 相对 SYCL 分别提升 **71.26%–72.85% / 70.08%–71.53%**，对应当时的冻结构建与配置。[Direct 测试记录](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45)。
 
+### 🐋 [orcas](https://github.com/orcastor/orcas)
+
+围绕**客户端数据处理与默认批量操作**设计的轻量内容寻址对象存储。**开发中。**
+
+- **端到端加密**：用户掌控密钥，SDK 在上传前逐块加密，读取时在客户端解密。
+- **压缩要有实际收益**：跳过已识别的压缩格式，首块试压无收益便关闭压缩；先压缩，再加密。
+- **分阶段内容去重**：先按文件大小与头部 XXH3 筛选，再以全量 XXH3 / SHA-256 校验；通过内容引用实现秒传与多版本复用。
+- **批量贯穿存储链路**：批量查重与元数据更新，识别同一上传批次内的重复内容，小文件打包、大文件分块，减少往返与逐文件 I/O 开销。
+
+## ZimaOS
+
 ### 🤖 [ZimaOS-Blue](https://github.com/IceWhaleTech/ZimaOS-Blue)
 
 本地优先的 Go Agent 运行时，闲时内存 **19 MB**。核心思路是**执行可观测、预算可控制、变更有证据**。
 
-- **把协议兼容做成可用能力**：打通 **OpenAI Chat Completions、Responses、Anthropic Messages 与 Gemini**，处理不同中转站的工具 schema、空参数、调用 / 结果 ID 和 SSE 事件差异，并与供应商验证、故障切换及熔断协同。[Schema 归一化实现](https://github.com/IceWhaleTech/ZimaOS-Blue/blob/HEAD/server/internal/toolschema/openai_compat.go)。
+- **LLM 协议互通**：支持 **4 种入口 × 4 种上游协议转换**，覆盖 **OpenAI Chat Completions、Responses、Anthropic Messages 与 Gemini**，处理不同中转站的工具 schema、参数载荷（包括空参数）、调用 / 结果 ID 和 SSE 事件差异，并与供应商验证、故障切换及熔断协同。[Schema 归一化实现](https://github.com/IceWhaleTech/ZimaOS-Blue/blob/HEAD/server/internal/toolschema/openai_compat.go)。
 - **评估覆盖完整执行链路**：同一候选与固定基线贯穿 selector、execution、budget、cutover-readiness 门禁，让路由决策和执行结果可以比较。
 - **原生能力优先于模型调用**：语音、OCR、PDF、文档转换与媒体任务优先走本地工具，在工作流真正需要时使用模型推理。
 - **把网页访问当作有状态执行**：以 `HTTP → 代理提取 → 浏览器` 回退，结合挑战识别、Cookie / 会话复用和多浏览器引擎，处理真实站点的失败场景。
@@ -90,16 +111,34 @@
 - **已落地的评测工具**：工具调用与基于上下文的知识问答 Harness 用例、执行器，以及模型 / 运行时候选的性能与质量对照。
 - **后续规划**：网络 GPU；基于 Harness、结合本地硬件、内存与任务质量预算的动态量化；AI BMC 套件；设备无感休眠与唤醒编排。
 
-### 🐋 [orcas](https://github.com/orcastor/orcas)
+### 🔗 Zima Share
 
-围绕**客户端数据处理与默认批量操作**设计的轻量内容寻址对象存储。**开发中。**
+面向 ZimaOS Files 和 Photos 的链接分享系统，从 NAS 向浏览器提供文件浏览、媒体预览和批量下载。
 
-- **端到端加密**：用户掌控密钥，SDK 在上传前逐块加密，读取时在客户端解密。
-- **压缩要有实际收益**：跳过已识别的压缩格式，首块试压无收益便关闭压缩；先压缩，再加密。
-- **分阶段内容去重**：先按文件大小与头部 XXH3 筛选，再以全量 XXH3 / SHA-256 校验；通过内容引用实现秒传与多版本复用。
-- **批量贯穿存储链路**：批量查重与元数据更新，识别同一上传批次内的重复内容，小文件打包、大文件分块，减少往返与逐文件 I/O 开销。
+- **建连与断线恢复**　加密中继可先提供数据，后台继续探测 WebRTC 直连。断线后换路续传，保留已验证的文件范围，并继续检查授权、源文件版本与内容完整性。
+- **正式接收页首屏**　Chrome 158 每组 5 次测试，桌面新会话首次内容绘制（FCP）中位数 **312 ms**。模拟手机弱网下，FCP 和 12 条真实文件行可见的耗时中位数分别为 **1.044 s** 和 **1.407 s**。
+- **分享管理列表**　同一设备的认证网关 API 上，读取 50 条分享由 **1.544–1.564 s 降至 8.6–9.4 ms**。116 条完整列表由 **1.552 s 降至 12.0–12.3 ms**，响应与旧版一致。
+- **照片渐进加载**　先批量显示 160 px 缩略图，再按需升级清晰度。同一 NAS 的 114 张照片分享，在移动视口新会话中，前 8 张图片解码可见由 **10.01–10.25 s 缩短至 2.08–2.73 s**，每版各测 2 次。
+- **按需端侧超分**　支持 **2× 和 4× 超分**。省流模式下，2× 超分在滚动停稳 200 ms 后按需加载 WASM Worker，只增强符合设备、输入像素和耗时预算的可见缩略图。2× 首次触发加载约 **14.2 kB（gzip）**。在 Apple M4 Pro 的本机 Chromium 测试中，相比浏览器直接放大小图，2× 超分后的三张样片 PSNR 提升 **0.22–0.62 dB**。
+
+### 📸 ZimaOS Photos
+
+面向 NAS 和私有存储的本地 AI 多媒体平台，覆盖媒体发现、索引、智能搜索、预览和相册分享。
+
+- **本地混合检索**　NCNN OCR、YOLO 和视觉语言模型在设备侧提取文字、物体与场景信息。基于 Manticore 的全文检索、结构化筛选和 **384 维 BGE 向量的 8-bit HNSW** 索引，结合归一化 RRF 融合结果，支持自然语言搜图、图中文字检索和跳转到命中的视频关键帧。
+- **十万项图库浏览**　通过 Worker 布局、视口虚拟化与按滚动方向预取缩略图降低主线程负担。在 **10 万项合成图库、4 倍 CPU 减速**的固定滚动测试中，桌面和移动端四种布局的主线程任务累计耗时下降 **30%–62%**。
+- **媒体识别与缩略图**　文件类型分类覆盖 **124 个扩展名入口**，用最多 **8 KiB** 的内容探测处理部分无扩展名或扩展名错误的文件。24 MP HEIC 冷缩略图由 **1.98 s 降至 0.74 s**，TIFF 内嵌预览提取的分配量由 **64 MiB 降至不足 2 MiB**。
+- **媒体处理峰值内存**　HEIF 原生解码缩放、有界并发和进程隔离控制内存峰值。N100 的隔离进程对照中，四路来源并发处理的峰值 RSS 中位数由 **761.96 MiB 降至 142.28 MiB**。
 
 ## 底层工具与关键设计
+
+### 🦂 [Manticore Search](https://github.com/manticoresoftware/manticoresearch)
+
+两份针对查询性能的上游 PR 仍开放。
+
+- **DocID 点查与批量查询**　稀疏查询重复访问时按需构建有内存上限的 DocID → RowID 缓存。在 Intel N100 的 20 万行单 ID 查询中，同一构建开启 4 MiB 缓存后，**QPS 提升 30.29%，每次查询的服务端 CPU 耗时下降 26.87%**。[PR #5042](https://github.com/manticoresoftware/manticoresearch/pull/5042)
+- **自适应文档块缓存**　复访时才缓存解码块，热点范围收窄时回收冷块占用的映射内存。在 500 万行测试中，访问范围收窄到 2 万热点行后，同为 512 MiB 缓存上限，自适应策略的进程 RSS 为 **167.9 MiB**，固定策略对照为 **772.9 MiB**。[测试报告](https://github.com/orca-zhang/manticoresearch/blob/ef20e8f8ec7bafa740eb2d5f8b1201e1e3dbad59/review/docid-tls/adaptive-docstore-2026-11-14/REPORT.md)
+- **线程局部 reader 缓存**　复用同一会话和索引的 reader 查找，减少读取存储字段时对注册表的重复加锁。在 Apple M4 Pro 的 2 万行测试中，8 个客户端每次取回 256 行，关闭块缓存时 **QPS 提升 13.09%**，使用默认块缓存时基本持平。[PR #5045](https://github.com/manticoresoftware/manticoresearch/pull/5045)
 
 ### 💉 [yapi](https://github.com/ez8-co/yapi)
 
@@ -115,6 +154,13 @@
 
 - **文件句柄与映射视图是两种占用**：分别检查打开的句柄与内存映射视图，处理关闭文件句柄后仍然存在的锁定，全程工作在用户态。
 - **覆盖 Windows 边界情况**：保留名 / 畸形文件名、尾部点或空格、UNC 路径及跨位宽操作；避免特殊阻塞句柄拖住扫描。
+
+### 📦 [unpack](https://github.com/orca-zhang/unpack)
+
+基于 **Rust** 的可执行文件静态分析与解包工具，提供 CLI、Rust 库和通过 cgo 嵌入核心的 Go SDK。
+
+- **格式支持**　内置 **22 种格式**，其中 **5 种支持原生解码**，UPX 通过官方后端解包。[格式列表](https://github.com/orca-zhang/unpack/blob/master/README_zh.md#formats)
+- **多层解包**　递归处理多层加壳，记录各层的识别依据。
 
 ### 💜 [influxdb-cpp](https://github.com/orca-zhang/influxdb-cpp)
 
@@ -141,6 +187,7 @@
 ### 🔬 [ezpp](https://github.com/ez8-co/ezpp)
 
 - **量到函数、代码块与对象生命周期**：单头文件 C++ 剖析器，通过 RAII 作用域埋点与原子统计支持递归和多线程，可在运行时打印、保存和清空统计。
+- **Agent 辅助剖析**　导出带调用树的 JSON，可用 `ezpp_hotspots.py` 在本机生成保留源码位置、调用次数、纳秒耗时和父调用链的热点摘要。`ezpp-profile` 技能让 Agent 据此定位瓶颈、对比剖析结果并提出下一步测量。
 - **持续用于实战的优化工具**：为内部瓶颈定位而开发，现用于 Strata-A770 的 verifier、MTP、专家执行与缓存耗时分析，指导融合与调度实验；性能收益通过关闭剖析后的复测确认。[实际剖析记录](https://github.com/orca-zhang/Strata-A770/blob/main/bench/results/a770/ezpp-decode2k-2026-10-26.md)。
 
 ## 硬件设计与实践
@@ -178,8 +225,9 @@
 
 我也在闲鱼经营一家**中低端计算卡散热改装**小店。在这个细分领域，我觉得如今已经可以说做到了**国内前五**。靠着不一样的思路，持续打磨更专业的测试数据、更高的性价比和更好的性能。
 
-- **售后服务**：一年内包退包换、免费换新。
-- **海外订单**：欢迎海外朋友联系下单，可安排专业、靠谱的海外转运，目前业务已覆盖**东南亚、澳大利亚、加拿大**等地。
+在计算卡散热改装方面，我与部分高校和研究机构有合作，包括但不限于清华大学、上海交通大学、浙江大学、北京航空航天大学、上海海事大学、北京科技大学、南方科技大学、无锡某航空研究所（排名不分先后）。
+
+欢迎海外朋友联系下单，可安排专业、靠谱的海外转运，目前业务已覆盖**东南亚、澳大利亚、加拿大**等地。
 
 ## 更多开源项目
 
