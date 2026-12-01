@@ -179,7 +179,7 @@ A **Rust** toolkit for static executable analysis and unpacking, available as a 
 ### 🏎️ [borm](https://github.com/orca-zhang/borm) / [zorm](https://github.com/IceWhaleTech/zorm)
 
 - **Performance comes from the data path**: `reflect2` data binding, SQL / metadata reuse and shape-aware call-site caches reduce repeated reflection, query construction and allocations.
-- **Measured reuse optimization**: zorm's published reuse-path microbenchmark reports **10,320 → 1,200 ns/op (8.6×)** and **15 → 2 allocs/op** against its original implementation. [Benchmark details](https://github.com/IceWhaleTech/zorm#reuse-function-performance-optimization) · [ORM comparisons](https://github.com/benchplus/goorm).
+- **zorm v1.0.0** had the lowest median time in **7 of 8 operations** against five other Go libraries on single-connection, in-memory SQLite. A representative struct query took **34% less time** with **39% fewer allocations** than the pre-release baseline. That comparison includes a SQLite driver upgrade. [Benchmarks](https://github.com/IceWhaleTech/zorm/releases/tag/v1.0.0)
 
 ### ✂️ [cad2x](https://github.com/orcastor/cad2x-converter)
 

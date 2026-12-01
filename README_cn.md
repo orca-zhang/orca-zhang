@@ -179,7 +179,7 @@
 ### 🏎️ [borm](https://github.com/orca-zhang/borm) / [zorm](https://github.com/IceWhaleTech/zorm)
 
 - **性能来自数据路径**：通过 `reflect2` 数据绑定、SQL / 元数据复用、按调用点和数据形状缓存，减少重复反射、SQL 构建与分配。
-- **有明确基线的复用优化**：zorm 已发布的复用路径微基准，相比原实现从 **10,320 降至 1,200 ns/op（8.6 倍）**，分配从 **15 降至 2 allocs/op**。[基准细节](https://github.com/IceWhaleTech/zorm#reuse-function-performance-optimization) · [ORM 横向对比](https://github.com/benchplus/goorm)。
+- **zorm v1.0.0** 在单连接 SQLite 内存库的六库对比中，**8 项操作有 7 项耗时中位数最低**。代表性的结构体查询较发版前基线**耗时下降 34%、分配次数减少 39%**，含 SQLite 驱动升级的影响。[基准报告](https://github.com/IceWhaleTech/zorm/releases/tag/v1.0.0)
 
 ### ✂️ [cad2x](https://github.com/orcastor/cad2x-converter)
 
