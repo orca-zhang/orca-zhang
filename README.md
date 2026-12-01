@@ -12,6 +12,15 @@
 
 I design, build and operate infrastructure for distributed storage, enterprise data protection, community services and AI inference. I learn new domains quickly and take systems from core implementation through rollout and long-term operations, with a focus on **performance, availability and cost**.
 
+<p align="center">
+  <a href="https://ghfind.com/u/orca-zhang?ref=badge">
+    <img src="https://ghfind.com/api/card/mini/orca-zhang?variant=radar" alt="Orca Zhang's GHFind contribution radar" width="370" />
+  </a>
+  <a href="https://gitwork.dev/orca-zhang">
+    <img src="https://gitwork.dev/orca-zhang/opengraph-image" alt="Orca Zhang's Gitwork profile card" width="320" />
+  </a>
+</p>
+
 ## Engineering track record
 
 ### Distributed storage & enterprise data protection
@@ -194,22 +203,6 @@ A **Rust** toolkit for static executable analysis and unpacking, available as a 
 
 ## Hardware design & hands-on work
 
-### 🌡️ Four-input NTC fan controller
-
-<p align="center">
-  <a href="./NTC4-PWM-board.png"><img src="./NTC4-PWM-board.png" alt="Four-input NTC controller features and front/back design renderings" width="46%" /></a>
-  <a href="./NTC4-PWM-cable.png"><img src="./NTC4-PWM-cable.png" alt="Four-input NTC fan cable assembly and wiring illustration" width="46%" /></a>
-</p>
-<p align="center">
-  <sub>Board design renderings and cable assembly illustration. Click to enlarge.</sub>
-</p>
-
-A fully analog fan controller designed for compute-card cooling modifications and DIY builds.
-
-- **Four probes, highest temperature first**: Accepts up to **four 50 kΩ B3950 NTC probes** and uses the highest temperature to drive one fan-control output at approximately **25 kHz PWM**.
-- **Small, with no firmware to flash**: Roughly **11 × 10 mm**, running on **regulated 12 V**, with no MCU. The four-layer board has **12 surface-mount components** on the front and wiring pads on the back; the **100 × 100 mm, 72-board panel**, BOM, Gerbers and placement files are complete.
-- **Fixed temperature curve**: Nominally about **30% duty at low temperatures**, ramping from around **33°C** to **100% duty around 61°C**. The curve comes from behavioral simulation; first-board measurement and calibration remain pending. PWM duty is separate from actual fan RPM.
-
 ### Hands-on GPU systems
 
 NVIDIA Tesla and AMD Instinct MI50 cooling, power adaptation and hardware modifications, followed through driver, runtime and inference-framework bring-up. These projects deepen my practical understanding of **power delivery, thermals, embedded control and high-speed interconnects**.
@@ -261,15 +254,7 @@ I know many of you enjoy cool code and cool things as much as I do, and are usin
 
 For technical discussions, open-source collaboration or hardware modification inquiries, email [orca.zhang@yahoo.com](mailto:orca.zhang@yahoo.com).
 
-## GitHub statistics
-
 <p align="center">
   <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=orca-zhang&amp;hide=html&amp;layout=compact" alt="Most used languages" height="150" />
   <img src="https://github-readme-stats.vercel.app/api?username=orca-zhang&amp;count_private=true&amp;line_height=20" alt="GitHub statistics" height="150" />
-</p>
-
-<p align="center">
-  <a href="https://ghfind.com/u/orca-zhang?ref=badge">
-    <img src="https://ghfind.com/api/card/mini/orca-zhang?variant=radar" alt="GitHub Roast score card" />
-  </a>
 </p>

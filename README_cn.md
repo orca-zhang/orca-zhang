@@ -12,6 +12,15 @@
 
 设计、研发并长期维护分布式存储、企业数据保护、社区服务与 AI 推理基础设施。能够快速进入新领域，从核心实现一路推进到上线及长期运维，专注**性能、高可用与成本优化**。
 
+<p align="center">
+  <a href="https://ghfind.com/u/orca-zhang?ref=badge">
+    <img src="https://ghfind.com/api/card/mini/orca-zhang?variant=radar" alt="Orca Zhang 的 GHFind 贡献雷达图" width="370" />
+  </a>
+  <a href="https://gitwork.dev/orca-zhang">
+    <img src="https://gitwork.dev/orca-zhang/opengraph-image" alt="Orca Zhang 的 Gitwork 个人卡片" width="320" />
+  </a>
+</p>
+
 ## 工程履历与成果
 
 ### 分布式存储与企业数据保护
@@ -194,22 +203,6 @@
 
 ## 硬件设计与实践
 
-### 🌡️ 四路 NTC 风扇温控板
-
-<p align="center">
-  <a href="./NTC4-PWM-board.png"><img src="./NTC4-PWM-board.png" alt="四路 NTC 温控板功能介绍与正反面设计渲染" width="46%" /></a>
-  <a href="./NTC4-PWM-cable.png"><img src="./NTC4-PWM-cable.png" alt="四路 NTC 成品温控线结构与接线示意" width="46%" /></a>
-</p>
-<p align="center">
-  <sub>温控板设计渲染与成品温控线结构示意，点击查看大图。</sub>
-</p>
-
-为计算卡散热改装与 DIY 风扇调速设计的纯模拟温控小板。
-
-- **四点测温、最高温优先**：最多接入 **4 路 50 kΩ B3950 NTC 探头**，按最高温度输出一路约 **25 kHz PWM** 风扇控制信号。
-- **小尺寸、免烧录**：约 **11 × 10 mm**，稳压 **12 V** 供电，无需 MCU 或固件。四层板、正面 **12 颗贴片件**、背面接线；已完成 **100 × 100 mm、72 拼**设计及 BOM、Gerber、贴片资料。
-- **固定温控曲线**：标称低温占空比约 **30%**，约 **33℃ 起调、61℃ 达到满占空比**。曲线来自行为仿真，首板仍需实测校准；PWM 占空比不等于实际转速。
-
 ### 算力硬件实机实践
 
 围绕 NVIDIA Tesla、AMD Instinct MI50 等算力卡开展风冷 / 水冷、供电适配及硬件改装，贯通驱动、运行库与推理框架部署排障；持续积累**供电、热设计、嵌入式控制与高速互连**经验。
@@ -261,15 +254,7 @@
 
 技术交流、开源合作或硬件改装咨询，都可以联系：[orca.zhang@yahoo.com](mailto:orca.zhang@yahoo.com)。
 
-## GitHub 统计
-
 <p align="center">
   <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=orca-zhang&amp;hide=html&amp;layout=compact" alt="常用编程语言" height="150" />
   <img src="https://github-readme-stats.vercel.app/api?username=orca-zhang&amp;count_private=true&amp;line_height=20" alt="GitHub 统计" height="150" />
-</p>
-
-<p align="center">
-  <a href="https://ghfind.com/u/orca-zhang?ref=badge">
-    <img src="https://ghfind.com/api/card/mini/orca-zhang?variant=radar" alt="GitHub Roast 评分卡" />
-  </a>
 </p>
