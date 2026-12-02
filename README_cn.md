@@ -104,8 +104,8 @@
 - **分阶段内容去重**：先按文件大小与头部 XXH3 筛选，再以全量 XXH3 / SHA-256 校验；通过内容引用实现秒传与多版本复用。
 - **批量贯穿存储链路**：批量查重与元数据更新，识别同一上传批次内的重复内容，小文件打包、大文件分块，减少往返与逐文件 I/O 开销。
 - **S3 持久化与 VFS 元数据**　S3 小对象打包写入在数据和元数据持久化后返回成功。VFS 对目录和数据缓存设上限，为重叠日志写入建索引，并合并并发 `statfs` 查询。[存储改进](https://github.com/orcastor/orcas/releases/tag/v0.2.0)。
-- **VFS 写入性能**　2025 年 11 月的 macOS / Apple M4 Pro 报告记录了 200 次 **4 KiB 缓冲写入**，达到 **115,646 次写入/秒**。**100 MiB** 写入在明文模式下为 **4.30 GiB/s**，Snappy 与 AES-256 同时开启时为 **2.99 GiB/s**。计时覆盖本地 VFS 写入和关闭。[VFS 报告](https://github.com/orcastor/orcas/blob/master/vfs/PERFORMANCE_OPTIMIZATION_FINAL.zh.md)。
-- **v0.2.2 SDK 读写删**　**200 × 4 KiB 明文文件**的五轮中位数为**写入 769 文件/秒、读回 1,442 文件/秒、批删 10.52 ms**。**2 × 64 MiB** 开启 Snappy 与 AES-256 时为**写入 141.48 MiB/s、读回 473.68 MiB/s**。完整矩阵记录了 Windows 10 / Xeon E5-2696 v4 / NVMe 上的四种组态，并标出了 4 KiB 压缩加密读回失败的场景。[数据与复现](./docs/orcas-io-benchmark.md)。
+- **v0.2.2 SDK 读写删**　Windows 10 / Xeon E5-2696 v4 / NVMe 上，**200 × 4 KiB 明文文件**的五轮中位数为**写入 769 文件/秒、读回 1,442 文件/秒、批删 10.52 ms**。**2 × 64 MiB** 开启 Snappy + AES-256 时为**写入 141.48 MiB/s、读回 473.68 MiB/s、批删 5.023 s**。[完整矩阵与历史 VFS 数据](./docs/orcas-io-benchmark.md)。
+- **SDK 压缩加密读回修复**　v0.2.2 在 4 KiB 压缩加密场景中五轮均认证失败。去掉 SDK 上传收尾阶段的重复写入后，本地补丁在五轮测试中读回 **1,000 个对象**，均通过 SHA-256 校验。[回归验证](./docs/orcas-io-benchmark.md#local-sdk-fix-validation)。
 
 ## ZimaOS
 

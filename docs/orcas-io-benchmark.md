@@ -1,19 +1,5 @@
 # OrcaS object I/O benchmarks
 
-## VFS write benchmarks / VFS 写入基准
-
-The November 14, 2025 report used Apple M4 Pro on macOS (arm64). It timed the VFS `RandomAccessor` write and close path on synthetic data.
-
-| Workload / 负载 | Encoding / 模式 | Write throughput / 写入吞吐 |
-| --- | --- | ---: |
-| 200 buffered writes × 4 KiB | Plain | 115,645.91 writes/s (451.74 MiB/s) |
-| 1 × 100 MiB | Plain | 4,406.93 MiB/s (4.30 GiB/s) |
-| 1 × 100 MiB | Snappy + AES-256 | 3,057.01 MiB/s (2.99 GiB/s) |
-
-The 4 KiB case is a series of writes into one VFS object. The 100 MiB figures come from the report's scenario table. The test computes the throughput unit using 1,024² bytes. [VFS report](https://github.com/orcastor/orcas/blob/master/vfs/PERFORMANCE_OPTIMIZATION_FINAL.zh.md).
-
-2025 年 11 月 14 日的 M4 Pro / macOS 报告计时覆盖本地 VFS `RandomAccessor` 写入和关闭。4 KiB 场景是在同一个文件中执行 200 次写入，100 MiB 数据采用原报告场景表的结果。
-
 ## SDK write, read and delete / SDK 读写删
 
 Measured December 2, 2026 at [OrcaS v0.2.2](https://github.com/orcastor/orcas/tree/834b519de87a219fb303f8198d97029bdc5a6e11). Windows 10 Pro 22H2 (build 19045), Xeon E5-2696 v4 (22 cores / 44 threads), 256 GiB RAM, ZHITAI TiPlus7100 NVMe SSD on NTFS, Go 1.27.3 `windows/amd64`. `-cpu=4` sets GOMAXPROCS to four. The SDK allows up to 16 workers.
@@ -35,13 +21,63 @@ Each case used a fresh temporary bucket. Generated objects had distinct determin
 
 All 35 timed rows passed the I/O and content checks before logging. Five small-file Snappy + AES-256 runs failed during readback with `cipher: message authentication failed`. Windows also reported five temporary-directory cleanup errors after successful timed I/O. The batch deletes for unpacked files include the release's five-second data-file deletion delay.
 
+## Local SDK fix validation
+
+The SDK encodes and stores each chunk in `listener.OnData`. In v0.2.2, `listener.OnFinish` writes the final compression buffer again and adds its encoded length to `DataInfo.Size`. For packed objects, the extra length makes the read include bytes outside the object's ciphertext, so AES-GCM rejects it. The local patch removes the duplicate write and adds a regression test for two adjacent packed objects. It applies to new uploads. Objects written before the fix require separate validation.
+
+SDK 在 `listener.OnData` 已逐块编码并写入数据。v0.2.2 在上传收尾时又写入最后一块压缩缓冲区，导致打包对象的 `DataInfo.Size` 偏大，读回超出密文边界，AES-GCM 因此拒绝认证。本地补丁删除重复写入，并验证同一包内相邻的两个对象都能正确读回。旧对象需单独核验。
+
+A complete rerun on the same machine passed all **40 rounds**, including **1,000** Snappy + AES-256 4 KiB objects, each checked with SHA-256. The parent process successfully removed the scratch directory after Go exited. The figures below are five-run medians from the local patch.
+
+同一台机器完整复测 **40 轮**全部通过，其中 4 KiB 压缩加密组共 **1,000 个对象**，逐个通过 SHA-256 校验。Go 退出后，外层进程完成临时目录清理。下表为本地补丁的五轮中位数。
+
+| Objects per batch / 每批对象 | Mode / 模式 | Write / 写 | Read / 读 | Delete batch / 批删 |
+| --- | --- | ---: | ---: | ---: |
+| 200 × 4 KiB | Plain | 691.85 files/s | 1424.15 files/s | 10.58 ms |
+| 200 × 4 KiB | Snappy | 698.84 files/s | 1258.66 files/s | 13.01 ms |
+| 200 × 4 KiB | AES-256 | 690.82 files/s | 1353.39 files/s | 11.00 ms |
+| 200 × 4 KiB | Snappy + AES-256 | 699.94 files/s | 1346.50 files/s | 11.05 ms |
+| 2 × 64 MiB | Plain | 180.06 MiB/s | 840.24 MiB/s | 5.029 s |
+| 2 × 64 MiB | Snappy | 173.48 MiB/s | 582.68 MiB/s | 5.018 s |
+| 2 × 64 MiB | AES-256 | 134.04 MiB/s | 597.09 MiB/s | 5.028 s |
+| 2 × 64 MiB | Snappy + AES-256 | 148.19 MiB/s | 505.62 MiB/s | 5.018 s |
+
+## Historical VFS write benchmark / 历史 VFS 写入基准
+
+The November 14, 2025 report used Apple M4 Pro on macOS (arm64). It timed the VFS `RandomAccessor` write and close path on synthetic data.
+
+| Workload / 负载 | Encoding / 模式 | Write throughput / 写入吞吐 |
+| --- | --- | ---: |
+| 200 buffered writes × 4 KiB | Plain | 115,645.91 writes/s (451.74 MiB/s) |
+| 1 × 100 MiB | Plain | 4,406.93 MiB/s (4.30 GiB/s) |
+| 1 × 100 MiB | Snappy + AES-256 | 3,057.01 MiB/s (2.99 GiB/s) |
+
+The 4 KiB case is a series of writes into one VFS object. The 100 MiB figures come from the report's scenario table. The test computes the throughput unit using 1,024² bytes. [VFS report](https://github.com/orcastor/orcas/blob/master/vfs/PERFORMANCE_OPTIMIZATION_FINAL.zh.md).
+
+2025 年 11 月 14 日的 M4 Pro / macOS 报告计时覆盖本地 VFS `RandomAccessor` 写入和关闭。4 KiB 场景是在同一个文件中执行 200 次写入，100 MiB 数据采用原报告场景表的结果。
+
 ## Reproduction / 复现
 
-In an isolated checkout of OrcaS v0.2.2, place the test below at `sdk/profile_io_bench_test.go`. The bootstrap password initializes the temporary test databases.
+In an isolated checkout of OrcaS v0.2.2, place the test below at `sdk/profile_io_bench_test.go`. From the repository root, run the following in PowerShell with Python 3 and Go available. Background statistics flushing can reopen SQLite after the connection pool closes. The launcher waits for the Go process to exit before removing its temporary directory. The release run is expected to fail the five small-file Snappy + AES-256 cases.
+
+在独立检出目录中运行。外层进程等待 Go 退出、SQLite 文件句柄关闭后，再删除临时目录。v0.2.2 会在五轮 4 KiB 压缩加密测试中返回读回认证错误。
 
 ```powershell
-$env:ORCAS_ADMIN_PASSWORD = 'orcas'
-go test -mod=readonly -run '^TestProfileOrcaSObjectIO$' -count=1 -cpu=4 -v -timeout 4m ./sdk
+@'
+import os
+import subprocess
+import tempfile
+
+with tempfile.TemporaryDirectory(prefix="orcas-io-") as scratch:
+    env = dict(os.environ, ORCAS_ADMIN_PASSWORD="orcas", ORCAS_BENCH_SCRATCH=scratch)
+    with open("orcas-sdk-io.log", "w", encoding="utf-8") as log:
+        result = subprocess.run(
+            ["go", "test", "-mod=readonly", "-run", "^TestProfileOrcaSObjectIO$",
+             "-count=1", "-cpu=4", "-v", "-timeout", "4m", "./sdk"],
+            env=env, stdout=log, stderr=subprocess.STDOUT)
+raise SystemExit(result.returncode)
+'@ | python -
+Select-String -Path orcas-sdk-io.log -Pattern 'PROFILE_IO,|^--- FAIL:'
 ```
 
 `PROFILE_IO` rows log the workload, mode, round, object count, write/read/delete nanoseconds, and the sum of encoded sizes in the object metadata. Divide batch size by median elapsed time to compute throughput.
@@ -92,7 +128,13 @@ func TestProfileOrcaSObjectIO(t *testing.T) {
 							t.Fatal(err)
 						}
 					}
-					root := t.TempDir()
+				scratch := os.Getenv("ORCAS_BENCH_SCRATCH")
+				if scratch == "" {
+					t.Fatal("set ORCAS_BENCH_SCRATCH to a parent-owned temporary directory")
+				}
+				// ponytail: the parent removes scratch after exit, when SQLite handles are closed.
+				root, err := os.MkdirTemp(scratch, "orcas-io-case-")
+				must(err)
 					store, input, output := filepath.Join(root, "store"), filepath.Join(root, "input"), filepath.Join(root, "output")
 					must(os.Mkdir(store, 0700))
 					must(os.Mkdir(input, 0700))
