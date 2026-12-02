@@ -46,7 +46,7 @@ I design, build and operate infrastructure for distributed storage, enterprise d
 
 ### AI inference & model optimization
 
-- **671B model deployment**: Optimized ktransformers to run the complete **DeepSeek R1 671B** model at **28 tok/s, single request**; Q2_K_XL on dual EPYC 9275F, 1 TB RAM and one RTX 4090 48 GB.
+- **671B model deployment**: Optimized ktransformers to run the complete **DeepSeek R1 671B** model at **28 tok/s in single-request decode**. The Q2_K_XL build ran on dual AMD EPYC 9275F CPUs, 1 TB RAM and one RTX 4090 with 48 GB VRAM. DeepSeek lists a **128K-token model context window**. [Model card](https://huggingface.co/deepseek-ai/DeepSeek-R1).
 - **Deployment & embedding efficiency**: Trimmed the Intel SYCL inference distribution from **10.6 GB to 59 MB**. Distilled BGE-M3 into a **4-layer INT8 model, 2.27 GB → 150 MB**, with measured local embedding latency **200 → 20 ms/text**.
 
 ## Selected work
@@ -87,9 +87,9 @@ Local inference for a **125B MoE model** on Intel Arc A770.
 | Code2K | **+40.78%–41.01%** | **+54.35%–54.55%** |
 | Prose2K | **+49.12%–49.31%** | **+52.72%–54.42%** |
 
-The table compares the **corrected November 4, 2026 SYCL build** with the **November 8 Orca L0 configuration**: Windows / A770, fixed **2048 input / 128 output tokens**, measured after warmup. Results come from separate measurement cohorts on the same machine and reflect whole-version gains, including version, cache capacity and MTP policy differences. [Conditions and raw data](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl).
+The table compares the **corrected November 4, 2026 SYCL build** with the **November 8 Orca L0 configuration** on a **Xeon E5-2696 v4** system with **256 GiB DDR3 and Arc A770 16 GB**, running **Windows 10 22H2** with Intel driver `32.0.101.9034`. Each request used **2,048 input / 128 output tokens**, measured after warmup with prompt reuse disabled. The November 8 L0 configuration used an **8,192-token runtime context window**. Measurements come from separate cohorts and include differences in versions, cache capacity and MTP policy. [Conditions and raw data](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl).
 
-**Experimental Orca Direct prefill results**: A separate November 4–5 cross-cohort comparison records **71.26%–72.85% / 70.08%–71.53%** gains over SYCL for Code2K / Prose2K, using the frozen builds and configurations from that stage. [Direct measurements](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45).
+**Experimental Orca Direct prefill results**: A separate November 4–5 cross-cohort comparison on the same machine used the same **2,048-input / 128-output** workloads. Prefill gains over SYCL were **71.26%–72.85% / 70.08%–71.53%** for Code2K / Prose2K on the frozen builds from that stage. [Direct measurements](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45).
 
 ### 🐋 [orcas](https://github.com/orcastor/orcas)
 

@@ -46,7 +46,7 @@
 
 ### AI 推理与模型优化
 
-- **671B 完整模型部署**：优化 ktransformers，**DeepSeek R1 671B 完整模型单请求 decode 达 28 tok/s**；Q2_K_XL，双路 EPYC 9275F、1 TB 内存与单张 RTX 4090 48 GB。
+- **671B 完整模型部署**：优化 ktransformers，**DeepSeek R1 671B 完整模型单请求解码达 28 tok/s**。量化为 Q2_K_XL，运行在双路 AMD EPYC 9275F、1 TB 内存和单张 RTX 4090 48 GB 上。DeepSeek 官方标注的**模型上下文窗口为 128K tokens**。[模型卡](https://huggingface.co/deepseek-ai/DeepSeek-R1)。
 - **交付体积与 Embedding 效率**：将 Intel SYCL 推理分发包从 **10.6 GB 精简至 59 MB**；将 BGE-M3 蒸馏为 **4 层 INT8，体积 2.27 GB → 150 MB**，本地 Embedding 实测延迟 **200 → 20 ms/text**。
 
 ## 精选作品
@@ -87,9 +87,9 @@
 | Code2K | **+40.78%–41.01%** | **+54.35%–54.55%** |
 | Prose2K | **+49.12%–49.31%** | **+52.72%–54.42%** |
 
-上表比较 **2026-11-04 校正后的 SYCL** 与 **2026-11-08 Orca L0 配置**：Windows / A770，固定 **2048 输入 / 128 输出 token**，预热后测量。数据来自同一台机器的不同测试轮次，反映包含版本、缓存容量与 MTP 策略差异的整版收益。[测试条件与原始数据](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl)。
+上表比较 **2026-11-04 校正后的 SYCL** 与 **2026-11-08 Orca L0 配置**。实测机器为 **Xeon E5-2696 v4、256 GiB DDR3、Arc A770 16 GB、Windows 10 22H2**，Intel 驱动 `32.0.101.9034`。每个请求固定 **2,048 输入 / 128 输出 token**，预热后测量且关闭提示词复用。11 月 8 日的 L0 运行时上下文窗口设为 **8,192 tokens**。数据来自不同测试轮次，包含版本、缓存容量和 MTP 策略差异。[测试条件与原始数据](https://github.com/orca-zhang/Strata-A770#current-default-versus-sycl)。
 
-**实验性 Orca Direct 的 prefill 记录**：11 月 4–5 日的另一组跨轮次对照中，Code2K / Prose2K 相对 SYCL 分别提升 **71.26%–72.85% / 70.08%–71.53%**，对应当时的冻结构建与配置。[Direct 测试记录](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45)。
+**实验性 Orca Direct 的 prefill 记录**：11 月 4–5 日在同一台机器上另行对比当时的冻结构建，请求仍为 **2,048 输入 / 128 输出 token**。Code2K / Prose2K 的 prefill 吞吐相对 SYCL 分别提升 **71.26%–72.85% / 70.08%–71.53%**。[Direct 测试记录](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45)。
 
 ### 🐋 [orcas](https://github.com/orcastor/orcas)
 
