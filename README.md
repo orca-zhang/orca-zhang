@@ -27,7 +27,7 @@ I design, build and operate infrastructure for distributed storage, enterprise d
 
 - **Backup & disaster recovery**: Optimized the core storage engine to deliver **+100% overall system performance**, bringing a commercial backup and disaster-recovery system to a **world-leading performance level**.
 - **Enterprise file sharing**: Led core engine development for an enterprise file-sharing platform built on a **fourth-generation distributed filesystem**. Its vendor earned **8 consecutive years of Gartner recognition**, as the **only Asia-Pacific vendor listed in its category**.
-- **Distributed object storage**: Contributed to the development of an object storage system with a **daily net data inflow of over 1.5 PB**, optimized **Paxos / Gossip / LevelDB** based storage, and led an archival storage service from zero to launch.
+- **Distributed object storage.** Contributed to UCloud UFile, which held **1.5+ PB** and served **2,000+ active business users**. Led UArchive from development to rollout, reaching **40+ TB/day** of archived data. At Bilibili, optimized noahstore, the **Paxos / Gossip / LevelDB** object store behind private messaging.
 - **I/O optimization**: Raised 4 KB file transfer throughput from **3–4 to 13,000+ files/s** on N100 / SSD / gigabit networking; custom raw-disk reading improved filesystem operations **5–6×** and backup audits **1.9–2.2×**.
 
 ### Community services & communications
@@ -73,7 +73,7 @@ A local file CLI for Agents and a pure frontend preview engine, sharing a Rust /
 - **Complex formats, local previews**: The browser covers **450 file extensions**, including Office, modern iWork, PDF, CAD / STEP, 3D, RAW and panoramic photos / video, through direct preview or local WASM conversion. [Coverage and limits](https://github.com/orca-zhang/filens/blob/main/docs/support-matrix.md).
 - **Integration and offline use** are supported through Vue / JavaScript APIs and a DeepSeek Harness plugin. The CLI can export self-contained HTML with the original file and preview engine included.
 - **CLI 0.5.8** offline downloads are **7.09–7.72 MiB for Lite** and **24.87–27.48 MiB for Full**, depending on the platform. [Release downloads](https://github.com/orca-zhang/filens/releases/tag/v0.6.8)
-- **Web preview 0.3.8** offers on-demand split modules and an all-in-one JS build. In the November 30, 2026 source build, the main JS includes Vue, styles, workers and WASM at **3.81 MB Brotli**, or **4.24 MB** with the on-demand RAR / 7z and XLSX regex assets. [Build measurements](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/preview-build-sizes.json)
+- **Web preview 0.3.8** offers on-demand split modules and an all-in-one JS build. In the November 30, 2026 measurement, the all-in-one JS included Vue, styles, workers and WASM at **3.81 MB Brotli**, or **4.24 MB** with the on-demand RAR / 7z and XLSX regex assets. [Build measurements](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/preview-build-sizes.json)
 - **Mobile SDKs 0.1.9** include the full offline preview runtime. The iOS Swift Package source ZIP is **2.969 MiB** and the Android Library source ZIP is **2.973 MiB**. [SDK size measurements](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/mobile-sdk-sizes.json)
 
 ### 🧠 [Strata-A770](https://github.com/orca-zhang/Strata-A770)
@@ -148,7 +148,7 @@ A local AI media platform for NAS and private storage, covering media discovery,
 - **Browsing a 100,000-item gallery** uses Worker-based layout, viewport virtualization and scroll-direction-aware thumbnail prefetching. In a scripted scroll test with a synthetic gallery and **4× CPU slowdown**, total main-thread task time fell **30%–62%** across four desktop and mobile layout scenarios.
 - **Adaptive thumbnail encoding** uses scene-specific settings. For 128 × 128 thumbnails, mean SSIM was **0.9927** for Photos auto and **0.9233** for TinyPNG. Photos produced **49.1% smaller** thumbnails in the photo group at the same **0.9954 SSIM**.
 - **Media detection and clean-room EXIF parsing** run in Go. The Magika-inspired detector checks signatures and containers using up to **8 KiB** and provides fallbacks for **124 extensions**. In-memory 4 KiB JPEG detection time fell from **8,885 to 176.8 ns/op**, with allocations down from **17,680 to 16 B/op**. Extended metadata parsing on synthetic XMP-rich HEIC took **5.73 ms**, compared with **1.192 s** for ExifTool 13.50 launched per file.
-- **Local thumbnail generation.** On an Intel N100 with 16 GB DDR4 and an NVMe SSD, native decode and scaling cut cold thumbnail generation for a 24 MP HEIC from **1.98 s to 0.74 s**. Extracting an embedded TIFF preview allocated **under 2 MiB, down from 64 MiB**.
+- **Local thumbnail generation.** On an Intel N100 with 16 GB DDR4 and an NVMe SSD, native decode and scaling cut cold thumbnail generation for a synthetic 24 MP HEIC from **1.98 s to 0.74 s**. Extracting an embedded TIFF preview allocated **under 2 MiB, down from 64 MiB**.
 - **Peak memory during media processing** is bounded through native HEIF decode and scaling, concurrency limits and process isolation. In isolated N100 tests, median peak RSS across four concurrent HEIF sources fell from **761.96 MiB to 142.28 MiB**.
 
 ## Systems libraries & design decisions

@@ -27,7 +27,7 @@
 
 - **备份与容灾**：优化核心存储引擎，推动商用备份容灾系统**整体性能提升 100%**，达到**世界领先水平**。
 - **企业级网盘**：主导核心引擎研发，支撑基于**第四代分布式文件系统**构建的企业级网盘；其厂商**连续 8 年获得 Gartner 上榜认可**，为该类别**亚太地区唯一上榜厂商**。
-- **分布式对象存储**：参与研发**日净流入量超过 1.5 PB** 的对象存储系统，优化基于 **Paxos / Gossip / LevelDB** 的存储系统，并主导归档存储服务从零到上线。
+- **分布式对象存储**　参与研发 UCloud UFile，当时累计存储量为 **1.5+ PB**，活跃企业用户 **2,000+**。主导 UArchive 从开发到上线，日归档量达 **40+ TB**。在哔哩哔哩优化私信底层的 noahstore 对象存储，采用 **Paxos / Gossip / LevelDB**。
 - **I/O 链路优化**：在 N100 / SSD / 千兆网络环境，将 4 KB 小文件传输从 **3–4 提升至 13,000+ files/s**；通过自研裸磁盘读取库，使文件系统操作提升 **5–6 倍**、备份审计提升 **1.9–2.2 倍**。
 
 ### 社区服务与通信平台
@@ -73,7 +73,7 @@
 - **复杂格式也能本地预览**：浏览器覆盖 **450 种文件扩展名**，包括 Office、现代 iWork、PDF、CAD / STEP、3D、RAW 与全景照片 / 视频；支持直接预览或本地 WASM 转换，具体能力见[格式支持与限制](https://github.com/orca-zhang/filens/blob/main/docs/support-matrix.md)。
 - **集成与离线使用**　提供 Vue / JavaScript 接口与 DeepSeek Harness 插件。CLI 可导出包含原文件和预览引擎的自包含 HTML。
 - **CLI 0.5.8** 的官方离线包下载体积为 **Lite 7.09–7.72 MiB**、**Full 24.87–27.48 MiB**，随平台而异。[发布包](https://github.com/orca-zhang/filens/releases/tag/v0.6.8)
-- **Web 预览 0.3.8** 提供分包按需加载与单 JS 两种构建。2026-11-30 源码构建的单 JS 主体含 Vue、样式、Worker 与 WASM，Brotli 后为 **3.81 MB**，计入按需加载的 RAR / 7z 和 XLSX 正则资源后合计 **4.24 MB**。[构建体积记录](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/preview-build-sizes.json)
+- **Web 预览 0.3.8** 提供分包按需加载与单 JS 两种构建。2026-11-30 实测的单 JS 构建主体含 Vue、样式、Worker 与 WASM，Brotli 后为 **3.81 MB**，计入按需加载的 RAR / 7z 和 XLSX 正则资源后合计 **4.24 MB**。[构建体积记录](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/preview-build-sizes.json)
 - **移动端 SDK 0.1.9** 提供完整离线预览。iOS Swift Package 的源码 ZIP 为 **2.969 MiB**，Android Library 的源码 ZIP 为 **2.973 MiB**。[SDK 体积记录](https://github.com/orca-zhang/filens/blob/37646d97c4bfeafed122ed0199575af869691b12/docs/mobile-sdk-sizes.json)
 
 ### 🧠 [Strata-A770](https://github.com/orca-zhang/Strata-A770)
@@ -148,7 +148,7 @@
 - **十万项图库浏览**　通过 Worker 布局、视口虚拟化与按滚动方向预取缩略图降低主线程负担。在 **10 万项合成图库、4 倍 CPU 减速**的固定滚动测试中，桌面和移动端四种布局的主线程任务累计耗时下降 **30%–62%**。
 - **自适应缩略图编码**　按场景选择编码策略。128 × 128 缩略图平均 SSIM 为 **0.9927**，TinyPNG 为 **0.9233**。照片组 SSIM 同为 **0.9954**，Photos 输出体积小 **49.1%**。
 - **媒体识别与 EXIF 净室解析**　参考 Magika 实现 Go 文件判型，按签名与容器结构识别，头尾最多读取 **8 KiB**，覆盖 **124 个扩展名**回退入口。4 KiB JPEG 内存判型耗时由 **8,885 降至 176.8 ns/op**，分配量由 **17,680 降至 16 B/op**。富 XMP 合成 HEIC 的完整元数据解析耗时 **5.73 ms**，逐文件启动的 ExifTool 13.50 为 **1.192 s**。
-- **本地缩略图生成**　在 Intel N100 / 16 GB DDR4 / NVMe SSD 上，优化原生解码和缩放后，24 MP HEIC 冷缩略图耗时由 **1.98 s 降至 0.74 s**。TIFF 内嵌预览提取的分配量由 **64 MiB 降至不足 2 MiB**。
+- **本地缩略图生成**　在 Intel N100 / 16 GB DDR4 / NVMe SSD 上，优化原生解码和缩放后，合成 24 MP HEIC 图片的冷缩略图耗时由 **1.98 s 降至 0.74 s**。TIFF 内嵌预览提取的分配量由 **64 MiB 降至不足 2 MiB**。
 - **媒体处理峰值内存**　HEIF 原生解码缩放、有界并发和进程隔离控制内存峰值。N100 的隔离进程对照中，四路来源并发处理的峰值 RSS 中位数由 **761.96 MiB 降至 142.28 MiB**。
 
 ## 底层工具与关键设计
