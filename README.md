@@ -105,7 +105,6 @@ Lightweight Go content-addressable storage for NAS and edge systems with an **S3
 - **Batching through the storage path**: Batch reference checks and metadata updates, deduplicate within an upload batch, pack small files and chunk large ones to reduce round trips and per-file I/O.
 - **S3 persistence and VFS metadata.** S3 acknowledges packed small-object writes after their data and metadata are persisted. VFS bounds directory and data caches, indexes overlapping journal writes, and coalesces concurrent `statfs` calls. [Storage changes](https://github.com/orcastor/orcas/releases/tag/v0.2.0).
 - **v0.2.3 SDK read, write and delete.** On Windows 10 / Xeon E5-2696 v4 / NVMe with Snappy + AES-256, five-run medians for **200 × 4 KiB** were **700 files/s write**, **1,347 files/s read** and **11.05 ms per delete batch**. For **2 × 64 MiB** in the same mode, the medians were **148.19 MiB/s write**, **505.62 MiB/s read** and **5.018 s per delete batch**, including the default five-second delete delay. [Full matrix and historical VFS data](./docs/orcas-io-benchmark.md).
-- **SDK readback fix.** Removing a duplicate write at the end of SDK uploads restored authenticated reads of packed objects. All **1,000** compressed and encrypted 4 KiB objects passed SHA-256 readback verification across five rounds. [Fix validation](./docs/orcas-io-benchmark.md#local-sdk-fix-validation).
 
 ## ZimaOS
 

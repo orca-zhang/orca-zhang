@@ -105,7 +105,6 @@
 - **批量贯穿存储链路**：批量查重与元数据更新，识别同一上传批次内的重复内容，小文件打包、大文件分块，减少往返与逐文件 I/O 开销。
 - **S3 持久化与 VFS 元数据**　S3 小对象打包写入在数据和元数据持久化后返回成功。VFS 对目录和数据缓存设上限，为重叠日志写入建索引，并合并并发 `statfs` 查询。[存储改进](https://github.com/orcastor/orcas/releases/tag/v0.2.0)。
 - **v0.2.3 SDK 读写删**　Windows 10 / Xeon E5-2696 v4 / NVMe 上开启 Snappy + AES-256，**200 × 4 KiB** 的五轮中位数为**写入 700 文件/秒、读回 1,347 文件/秒、批删 11.05 ms**。相同组态下，**2 × 64 MiB** 为**写入 148.19 MiB/s、读回 505.62 MiB/s、批删 5.018 s**，批删计入默认 5 秒等待。[完整矩阵与历史 VFS 数据](./docs/orcas-io-benchmark.md)。
-- **SDK 压缩加密读回修复**　去掉 SDK 上传收尾阶段的重复写入后，4 KiB 压缩加密组五轮共 **1,000 个对象**的读回均通过 SHA-256 校验。[回归验证](./docs/orcas-io-benchmark.md#local-sdk-fix-validation)。
 
 ## ZimaOS
 
