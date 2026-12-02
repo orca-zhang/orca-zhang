@@ -91,14 +91,16 @@
 
 **实验性 Orca Direct 的 prefill 记录**：11 月 4–5 日在同一台机器上另行对比当时的冻结构建，请求仍为 **2,048 输入 / 128 输出 token**。Code2K / Prose2K 的 prefill 吞吐相对 SYCL 分别提升 **71.26%–72.85% / 70.08%–71.53%**。[Direct 测试记录](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45)。
 
-### 🐋 [orcas](https://github.com/orcastor/orcas)
+### 🐋 [OrcaS](https://github.com/orcastor/orcas)
 
-围绕**客户端数据处理与默认批量操作**设计的轻量内容寻址对象存储。**开发中。**
+面向 NAS 和边缘设备的轻量 Go 内容寻址对象存储，支持 **S3 接口和 VFS 挂载**，采用客户端数据处理与默认批量操作。[当前版本 v0.2.2](https://github.com/orcastor/orcas/releases/tag/v0.2.2)。
 
 - **端到端加密**：用户掌控密钥，SDK 在上传前逐块加密，读取时在客户端解密。
 - **压缩要有实际收益**：跳过已识别的压缩格式，首块试压无收益便关闭压缩；先压缩，再加密。
 - **分阶段内容去重**：先按文件大小与头部 XXH3 筛选，再以全量 XXH3 / SHA-256 校验；通过内容引用实现秒传与多版本复用。
 - **批量贯穿存储链路**：批量查重与元数据更新，识别同一上传批次内的重复内容，小文件打包、大文件分块，减少往返与逐文件 I/O 开销。
+- **S3 持久化与 VFS 元数据**　S3 小对象打包写入在数据和元数据持久化后返回成功。VFS 对目录和数据缓存设上限，为重叠日志写入建索引，并合并并发 `statfs` 查询。[存储改进](https://github.com/orcastor/orcas/releases/tag/v0.2.0)。
+- **v0.2.2 桶元数据微基准**　热缓存 `GetBkt` 查询为 **0.383 µs/次、4 次分配**，直接查 SQLite 为 **71.47 µs/次、106 次分配**。Windows 10 22H2、Xeon E5-2696 v4、256 GiB RAM、NVMe/NTFS、Go 1.27.3，单线程每组测五轮取中位数。[基准代码](https://github.com/orcastor/orcas/blob/834b519de87a219fb303f8198d97029bdc5a6e11/core/stats_bench_test.go#L84)。
 
 ## ZimaOS
 

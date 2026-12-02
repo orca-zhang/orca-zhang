@@ -91,14 +91,16 @@ The table compares the **corrected November 4, 2026 SYCL build** with the **Nove
 
 **Experimental Orca Direct prefill results**: A separate November 4–5 cross-cohort comparison on the same machine used the same **2,048-input / 128-output** workloads. Prefill gains over SYCL were **71.26%–72.85% / 70.08%–71.53%** for Code2K / Prose2K on the frozen builds from that stage. [Direct measurements](https://github.com/orca-zhang/Strata-A770#historical-prefill-direct-and-l0-versus-sycl-november-45).
 
-### 🐋 [orcas](https://github.com/orcastor/orcas)
+### 🐋 [OrcaS](https://github.com/orcastor/orcas)
 
-Lightweight content-addressable object storage with **client-side data processing and batching by default**. **Work in progress.**
+Lightweight Go content-addressable storage for NAS and edge systems with an **S3 API and VFS mounts**, client-side data processing and default batching. [Current release v0.2.2](https://github.com/orcastor/orcas/releases/tag/v0.2.2).
 
 - **End-to-end encryption**: User-controlled keys; the SDK encrypts each chunk before upload and decrypts it on read.
 - **Compression that earns its cost**: Skip recognized compressed formats; test the first chunk and disable compression if it does not shrink. Compress before encrypting.
 - **Staged content deduplication**: File size and header XXH3 filter candidates before full XXH3 / SHA-256 checks; content references enable instant uploads and reuse across versions.
 - **Batching through the storage path**: Batch reference checks and metadata updates, deduplicate within an upload batch, pack small files and chunk large ones to reduce round trips and per-file I/O.
+- **S3 persistence and VFS metadata.** S3 acknowledges packed small-object writes after their data and metadata are persisted. VFS bounds directory and data caches, indexes overlapping journal writes, and coalesces concurrent `statfs` calls. [Storage changes](https://github.com/orcastor/orcas/releases/tag/v0.2.0).
+- **v0.2.2 bucket metadata benchmark.** A warm `GetBkt` lookup took **0.383 µs/op** and **4 allocations/op**, versus **71.47 µs/op** and **106 allocations/op** for a direct SQLite query. Five-run medians from single-threaded tests on Windows 10 22H2, Xeon E5-2696 v4, 256 GiB RAM, NVMe/NTFS and Go 1.27.3. [Benchmark code](https://github.com/orcastor/orcas/blob/834b519de87a219fb303f8198d97029bdc5a6e11/core/stats_bench_test.go#L84).
 
 ## ZimaOS
 
