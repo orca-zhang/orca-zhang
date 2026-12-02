@@ -97,15 +97,15 @@
 
 ### 🐋 [OrcaS](https://github.com/orcastor/orcas)
 
-面向 NAS 和边缘设备的轻量 Go 内容寻址对象存储，支持 **S3 接口和 VFS 挂载**，采用客户端数据处理与默认批量操作。[当前版本 v0.2.2](https://github.com/orcastor/orcas/releases/tag/v0.2.2)。
+面向 NAS 和边缘设备的轻量 Go 内容寻址对象存储，支持 **S3 接口和 VFS 挂载**，采用客户端数据处理与默认批量操作。[当前版本 v0.2.3](https://github.com/orcastor/orcas/releases/tag/v0.2.3)。
 
 - **端到端加密**：用户掌控密钥，SDK 在上传前逐块加密，读取时在客户端解密。
 - **压缩要有实际收益**：跳过已识别的压缩格式，首块试压无收益便关闭压缩；先压缩，再加密。
 - **分阶段内容去重**：先按文件大小与头部 XXH3 筛选，再以全量 XXH3 / SHA-256 校验；通过内容引用实现秒传与多版本复用。
 - **批量贯穿存储链路**：批量查重与元数据更新，识别同一上传批次内的重复内容，小文件打包、大文件分块，减少往返与逐文件 I/O 开销。
 - **S3 持久化与 VFS 元数据**　S3 小对象打包写入在数据和元数据持久化后返回成功。VFS 对目录和数据缓存设上限，为重叠日志写入建索引，并合并并发 `statfs` 查询。[存储改进](https://github.com/orcastor/orcas/releases/tag/v0.2.0)。
-- **v0.2.2 SDK 读写删**　Windows 10 / Xeon E5-2696 v4 / NVMe 上，**200 × 4 KiB 明文文件**的五轮中位数为**写入 769 文件/秒、读回 1,442 文件/秒、批删 10.52 ms**。**2 × 64 MiB** 开启 Snappy + AES-256 时为**写入 141.48 MiB/s、读回 473.68 MiB/s、批删 5.023 s**。[完整矩阵与历史 VFS 数据](./docs/orcas-io-benchmark.md)。
-- **SDK 压缩加密读回修复**　v0.2.2 在 4 KiB 压缩加密场景中五轮均认证失败。去掉 SDK 上传收尾阶段的重复写入后，本地补丁在五轮测试中读回 **1,000 个对象**，均通过 SHA-256 校验。[回归验证](./docs/orcas-io-benchmark.md#local-sdk-fix-validation)。
+- **v0.2.3 SDK 读写删**　Windows 10 / Xeon E5-2696 v4 / NVMe 上开启 Snappy + AES-256，**200 × 4 KiB** 的五轮中位数为**写入 700 文件/秒、读回 1,347 文件/秒、批删 11.05 ms**。相同组态下，**2 × 64 MiB** 为**写入 148.19 MiB/s、读回 505.62 MiB/s、批删 5.018 s**，批删计入默认 5 秒等待。[完整矩阵与历史 VFS 数据](./docs/orcas-io-benchmark.md)。
+- **SDK 压缩加密读回修复**　去掉 SDK 上传收尾阶段的重复写入后，4 KiB 压缩加密组五轮共 **1,000 个对象**的读回均通过 SHA-256 校验。[回归验证](./docs/orcas-io-benchmark.md#local-sdk-fix-validation)。
 
 ## ZimaOS
 

@@ -23,13 +23,13 @@ All 35 timed rows passed the I/O and content checks before logging. Five small-f
 
 ## Local SDK fix validation
 
-The SDK encodes and stores each chunk in `listener.OnData`. In v0.2.2, `listener.OnFinish` writes the final compression buffer again and adds its encoded length to `DataInfo.Size`. For packed objects, the extra length makes the read include bytes outside the object's ciphertext, so AES-GCM rejects it. The local patch removes the duplicate write and adds a regression test for two adjacent packed objects. It applies to new uploads. Objects written before the fix require separate validation.
+The SDK encodes and stores each chunk in `listener.OnData`. In v0.2.2, `listener.OnFinish` writes the final compression buffer again and adds its encoded length to `DataInfo.Size`. For packed objects, the extra length makes the read include bytes outside the object's ciphertext, so AES-GCM rejects it. The fix removes the duplicate write and adds a regression test for two adjacent packed objects. It applies to new uploads. Objects written before the fix require separate validation. [v0.2.3 release](https://github.com/orcastor/orcas/releases/tag/v0.2.3).
 
-SDK 在 `listener.OnData` 已逐块编码并写入数据。v0.2.2 在上传收尾时又写入最后一块压缩缓冲区，导致打包对象的 `DataInfo.Size` 偏大，读回超出密文边界，AES-GCM 因此拒绝认证。本地补丁删除重复写入，并验证同一包内相邻的两个对象都能正确读回。旧对象需单独核验。
+SDK 在 `listener.OnData` 已逐块编码并写入数据。v0.2.2 在上传收尾时又写入最后一块压缩缓冲区，导致打包对象的 `DataInfo.Size` 偏大，读回超出密文边界，AES-GCM 因此拒绝认证。v0.2.3 删除重复写入，并验证同一包内相邻的两个对象都能正确读回。旧对象需单独核验。[v0.2.3 发布说明](https://github.com/orcastor/orcas/releases/tag/v0.2.3)。
 
-A complete rerun on the same machine passed all **40 rounds**, including **1,000** Snappy + AES-256 4 KiB objects, each checked with SHA-256. The parent process successfully removed the scratch directory after Go exited. The figures below are five-run medians from the local patch.
+A complete rerun on the same machine passed all **40 rounds**, including **1,000** Snappy + AES-256 4 KiB objects, each checked with SHA-256. The parent process successfully removed the scratch directory after Go exited. The five-run medians below were measured at the fix commit shipped in v0.2.3. [Tested commit](https://github.com/orcastor/orcas/commit/b7cc1224ba70b766a5c497f39f65148a5ae2d433).
 
-同一台机器完整复测 **40 轮**全部通过，其中 4 KiB 压缩加密组共 **1,000 个对象**，逐个通过 SHA-256 校验。Go 退出后，外层进程完成临时目录清理。下表为本地补丁的五轮中位数。
+同一台机器完整复测 **40 轮**全部通过，其中 4 KiB 压缩加密组共 **1,000 个对象**，逐个通过 SHA-256 校验。Go 退出后，外层进程完成临时目录清理。下表为 v0.2.3 所含修复提交的五轮中位数。[实测提交](https://github.com/orcastor/orcas/commit/b7cc1224ba70b766a5c497f39f65148a5ae2d433)。
 
 | Objects per batch / 每批对象 | Mode / 模式 | Write / 写 | Read / 读 | Delete batch / 批删 |
 | --- | --- | ---: | ---: | ---: |
@@ -58,7 +58,7 @@ The 4 KiB case is a series of writes into one VFS object. The 100 MiB figures co
 
 ## Reproduction / 复现
 
-In an isolated checkout of OrcaS v0.2.2, place the test below at `sdk/profile_io_bench_test.go`. From the repository root, run the following in PowerShell with Python 3 and Go available. Background statistics flushing can reopen SQLite after the connection pool closes. The launcher waits for the Go process to exit before removing its temporary directory. The release run is expected to fail the five small-file Snappy + AES-256 cases.
+In an isolated checkout of OrcaS v0.2.3 or v0.2.2, place the test below at `sdk/profile_io_bench_test.go`. From the repository root, run the following in PowerShell with Python 3 and Go available. Background statistics flushing can reopen SQLite after the connection pool closes. The launcher waits for the Go process to exit before removing its temporary directory. On v0.2.2, the five small-file Snappy + AES-256 rounds are expected to fail.
 
 在独立检出目录中运行。外层进程等待 Go 退出、SQLite 文件句柄关闭后，再删除临时目录。v0.2.2 会在五轮 4 KiB 压缩加密测试中返回读回认证错误。
 

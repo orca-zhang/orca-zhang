@@ -97,15 +97,15 @@ The table compares the **corrected November 4, 2026 SYCL build** with the **Nove
 
 ### 🐋 [OrcaS](https://github.com/orcastor/orcas)
 
-Lightweight Go content-addressable storage for NAS and edge systems with an **S3 API and VFS mounts**, client-side data processing and default batching. [Current release v0.2.2](https://github.com/orcastor/orcas/releases/tag/v0.2.2).
+Lightweight Go content-addressable storage for NAS and edge systems with an **S3 API and VFS mounts**, client-side data processing and default batching. [Current release v0.2.3](https://github.com/orcastor/orcas/releases/tag/v0.2.3).
 
 - **End-to-end encryption**: User-controlled keys; the SDK encrypts each chunk before upload and decrypts it on read.
 - **Compression that earns its cost**: Skip recognized compressed formats; test the first chunk and disable compression if it does not shrink. Compress before encrypting.
 - **Staged content deduplication**: File size and header XXH3 filter candidates before full XXH3 / SHA-256 checks; content references enable instant uploads and reuse across versions.
 - **Batching through the storage path**: Batch reference checks and metadata updates, deduplicate within an upload batch, pack small files and chunk large ones to reduce round trips and per-file I/O.
 - **S3 persistence and VFS metadata.** S3 acknowledges packed small-object writes after their data and metadata are persisted. VFS bounds directory and data caches, indexes overlapping journal writes, and coalesces concurrent `statfs` calls. [Storage changes](https://github.com/orcastor/orcas/releases/tag/v0.2.0).
-- **v0.2.2 SDK read, write and delete.** On Windows 10 / Xeon E5-2696 v4 / NVMe, five-run medians for **200 × 4 KiB plain files** were **769 files/s write**, **1,442 files/s read** and **10.52 ms per delete batch**. For **2 × 64 MiB with Snappy + AES-256**, the medians were **141.48 MiB/s write**, **473.68 MiB/s read** and **5.023 s per delete batch**. [Full matrix and historical VFS data](./docs/orcas-io-benchmark.md).
-- **SDK readback regression.** With v0.2.2, 4 KiB files written with Snappy + AES-256 failed authentication in five of five rounds. After removing a duplicate write at the end of SDK uploads, all **1,000 objects** passed SHA-256 readback checks across five rounds on the local patch. [Fix validation](./docs/orcas-io-benchmark.md#local-sdk-fix-validation).
+- **v0.2.3 SDK read, write and delete.** On Windows 10 / Xeon E5-2696 v4 / NVMe with Snappy + AES-256, five-run medians for **200 × 4 KiB** were **700 files/s write**, **1,347 files/s read** and **11.05 ms per delete batch**. For **2 × 64 MiB** in the same mode, the medians were **148.19 MiB/s write**, **505.62 MiB/s read** and **5.018 s per delete batch**, including the default five-second delete delay. [Full matrix and historical VFS data](./docs/orcas-io-benchmark.md).
+- **SDK readback fix.** Removing a duplicate write at the end of SDK uploads restored authenticated reads of packed objects. All **1,000** compressed and encrypted 4 KiB objects passed SHA-256 readback verification across five rounds. [Fix validation](./docs/orcas-io-benchmark.md#local-sdk-fix-validation).
 
 ## ZimaOS
 
