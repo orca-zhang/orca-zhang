@@ -35,7 +35,9 @@ I design, build and operate infrastructure for distributed storage, enterprise d
 - **Services built to last**: Delivered **private messaging, inbox services and activity feeds** that have operated reliably in production **for years**.
 - **Live-streaming architecture**: Reworked services to reach **million-scale QPS on a single endpoint**, with **zero production incidents during the migration**.
 - **Community platform from zero**: Led architecture and delivery of **10+ microservices in 3 months**, supporting **130+ applications** and reducing new-business launch cycles from **3 weeks to 1 week**.
-- **Push infrastructure**: Unified **3 push systems** serving **100M+ daily PV**, with APNs delivery within **3 seconds at a 10M-user scale**. Raised delivery from **20% to 50% (+30 percentage points)** and reduced push costs from **CNY 1M to CNY 50K per month (-95%)**. Among the first in the industry to deliver **end-to-end business-funnel visibility and rapid fault isolation**, and **recall / replacement across all push channels**.
+- **Push infrastructure.** Led consolidation of **3 push systems** serving **100M+ daily PV**. Unified vendor receipts for end-to-end funnel tracking and fault isolation, and shipped recall and replacement across push channels.
+- **Delivery rate and timing.** Raised delivery from **20% to 50% (+30 percentage points)** and cut delivery time to **one-third**. Optimized retries, APNs connection pooling, Redis and tag caches, vendor pacing and online-user priority. APNs delivery was **within 3 seconds at 10M-user scale**.
+- **Push cost.** In the first five phases, streamlined storage and delivery to cut costs from **CNY 1.04M to CNY 240K**. Phase six reached **CNY 50K per month**.
 - **Push-driven engagement**: Raised **push-triggered app-launch UV / DAU from 11.8% to a peak of 15.38%**, keeping the ratio **at or above 13%**.
 
 ### Security & production infrastructure
@@ -47,6 +49,8 @@ I design, build and operate infrastructure for distributed storage, enterprise d
 ### AI inference & model optimization
 
 - **671B model deployment**: Optimized ktransformers to run the complete **DeepSeek R1 671B** model at **28 tok/s in single-request decode**. The Q2_K_XL build ran on dual AMD EPYC 9275F CPUs, 1 TB RAM and one RTX 4090 with 48 GB VRAM. DeepSeek lists a **128K-token model context window**. [Model card](https://huggingface.co/deepseek-ai/DeepSeek-R1).
+- **RTX 4060 inference.** A 14.28 GB mixed-quantization **Qwen3.5-35B-A3B** build ran on Windows with an **RTX 4060 8 GB**. Three-run medians were **306.27 tok/s** for the nominal **512-token prefill** case and **56.71 tok/s** in a separate decode case with a nominal **128-token prompt and 256 generated tokens**.
+- **125B MoE inference.** The November 8 Orca L0 benchmark reached **37.76–38.01 tok/s net decode** across fixed code and prose workloads with **2,048 input and 128 output tokens** and an **8,192-token runtime context**. The test ran on an **Arc A770 16 GB, Xeon E5-2696 v4, 256 GiB DDR3 and Windows 10 22H2**. [Benchmark and conditions](https://github.com/orca-zhang/Strata-A770#performance).
 - **Deployment & embedding efficiency**: Trimmed the Intel SYCL inference distribution from **10.6 GB to 59 MB**. Distilled BGE-M3 into a **4-layer INT8 model, 2.27 GB → 150 MB**, with measured local embedding latency **200 → 20 ms/text**.
 
 ## Selected work
@@ -129,7 +133,8 @@ Link sharing for ZimaOS Files and Photos, with file browsing, media previews and
 - With **relay-first connection setup**, the browser can receive data over an encrypted relay while probing for a direct WebRTC path in the background. Transfers can resume over another path, retaining verified ranges and enforcing authorization, source-version and integrity checks.
 - **Production receiver startup** reached a median first contentful paint (FCP) of **312 ms** in fresh desktop Chrome 158 sessions. On simulated mobile under a slow-network profile, median FCP was **1.044 s** and 12 real file rows became visible at a median of **1.407 s**, with five runs per scenario.
 - **Share management queries** for 50 shares fell from **1.544–1.564 s to 8.6–9.4 ms** on one device's authenticated gateway API. The full 116-share response fell from **1.552 s to 12.0–12.3 ms** and matched the previous response.
-- **Progressive photo loading** displays batches of 160 px thumbnails before requesting sharper versions as needed. In fresh mobile-viewport sessions against the same 114-photo NAS share, the first eight decoded images appeared in **2.08–2.73 s, down from 10.01–10.25 s**, across two runs per version.
+- **Progressive photo loading.** Batch 160 px thumbnails before requesting sharper previews. In fresh mobile-viewport sessions against the same 114-photo NAS share over production signaling and relay, the first decoded photo appeared in **1.88–2.47 s, down from 5.33–5.53 s**. The first eight appeared in **2.08–2.73 s, down from 10.01–10.25 s**. Two runs per build.
+- **Warm-cache gallery reopen.** In a separate Chrome 158 production-receiver recording of a LAN NAS share with **24,978 photos**, the first eight decoded photos appeared in **1.964 s** on desktop (1440 × 900) and the first four in **1.203 s** on an emulated phone (390 × 844). One warm-cache recording per viewport.
 - **On-demand super-resolution** supports **2× and 4× upscaling**. In data-saving mode, the 2× path loads a WASM Worker after scrolling stops for 200 ms and enhances visible thumbnails within device, pixel and latency budgets. The first 2× activation loads about **14.2 kB gzipped**. In local Chromium tests on an Apple M4 Pro, 2× super-resolution improved PSNR by **0.22–0.62 dB** across three sample photos compared with direct browser scaling.
 
 ### 📸 ZimaOS Photos
@@ -142,7 +147,7 @@ A local AI media platform for NAS and private storage, covering media discovery,
 - **Browsing a 100,000-item gallery** uses Worker-based layout, viewport virtualization and scroll-direction-aware thumbnail prefetching. In a scripted scroll test with a synthetic gallery and **4× CPU slowdown**, total main-thread task time fell **30%–62%** across four desktop and mobile layout scenarios.
 - **Adaptive thumbnail encoding** uses scene-specific settings. For 128 × 128 thumbnails, mean SSIM was **0.9927** for Photos auto and **0.9233** for TinyPNG. Photos produced **49.1% smaller** thumbnails in the photo group at the same **0.9954 SSIM**.
 - **Media detection and clean-room EXIF parsing** run in Go. The Magika-inspired detector checks signatures and containers using up to **8 KiB** and provides fallbacks for **124 extensions**. In-memory 4 KiB JPEG detection time fell from **8,885 to 176.8 ns/op**, with allocations down from **17,680 to 16 B/op**. Extended metadata parsing on synthetic XMP-rich HEIC took **5.73 ms**, compared with **1.192 s** for ExifTool 13.50 launched per file.
-- **Local media processing** reduced cold thumbnail generation time for a 24 MP HEIC from **1.98 s to 0.74 s** and allocations for embedded TIFF preview extraction from **64 MiB to under 2 MiB**.
+- **Local thumbnail generation.** On an Intel N100 with 16 GB DDR4 and an NVMe SSD, native decode and scaling cut cold thumbnail generation for a 24 MP HEIC from **1.98 s to 0.74 s**. Extracting an embedded TIFF preview allocated **under 2 MiB, down from 64 MiB**.
 - **Peak memory during media processing** is bounded through native HEIF decode and scaling, concurrency limits and process isolation. In isolated N100 tests, median peak RSS across four concurrent HEIF sources fell from **761.96 MiB to 142.28 MiB**.
 
 ## Systems libraries & design decisions
